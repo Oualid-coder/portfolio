@@ -1,0 +1,71 @@
+---
+// Carrousel natif (CSS scroll-snap). Sans JavaScript, il défile au doigt, à la molette
+// et au clavier ; le script n'ajoute que les boutons précédent / suivant.
+const { t, github } = Astro.props;
+---
+
+<div data-carousel>
+  <div class="carousel-nav" data-controls hidden>
+    <button type="button" class="carousel-btn" data-prev aria-controls="projects-track" aria-label={t.carousel.prev}><span aria-hidden="true">←</span></button>
+    <button type="button" class="carousel-btn" data-next aria-controls="projects-track" aria-label={t.carousel.next}><span aria-hidden="true">→</span></button>
+  </div>
+  <div class="carousel-track" id="projects-track" role="region" aria-label={t.carousel.label} tabindex="0" data-track>
+    <ul class="projects">
+      {t.items.map((p: any) => (
+        <li class:list={['card', 'project', p.featured && 'project-featured']}>
+          {p.featured && <p class="project-badge">{t.featuredLabel}</p>}
+          <p class="card-kind">{p.kind}</p>
+          <h3>{p.name}</h3>
+          <p>{p.desc}</p>
+          <ul class="bullets">
+            {p.points.map((pt: string) => <li>{pt}</li>)}
+          </ul>
+          <ul class="tags">
+            {p.tags.map((tag: string) => <li>{tag}</li>)}
+          </ul>
+          <div class="card-links">
+            {p.repo ? (
+              <a class="card-link" href={`${github}/${p.repo}`} rel="noopener">
+                {t.linkLabel}<span class="sr-only"> — {p.name}</span> <span aria-hidden="true">→</span>
+              </a>
+            ) : (
+              <p class="card-link card-private">{t.privateLabel}</p>
+            )}
+            {p.live && (
+              <a class="card-link" href={p.live} rel="noopener">
+                {t.liveLabel}<span class="sr-only"> — {p.name}</span> <span aria-hidden="true">→</span>
+              </a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-carousel]');
+  if (root) {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const cards = [...track.querySelectorAll<HTMLElement>('.project')];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const max = () => track.scrollWidth - track.clientWidth;
+
+    const go = (left: number | undefined) => {
+      if (left !== undefined) track.scrollTo({ left, behavior: reduced.matches ? 'auto' : 'smooth' });
+    };
+    prev.addEventListener('click', () => go(cards.map((c) => c.offsetLeft).filter((x) => x < track.scrollLeft - 2).pop()));
+    next.addEventListener('click', () => go(cards.map((c) => c.offsetLeft).find((x) => x > track.scrollLeft + 2)));
+
+    // aria-disabled plutôt que disabled : le bouton garde le focus en bout de course.
+    const update = () => {
+      prev.setAttribute('aria-disabled', String(track.scrollLeft <= 2));
+      next.setAttribute('aria-disabled', String(track.scrollLeft >= max() - 2));
+    };
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(track);
+    root.querySelector<HTMLElement>('[data-controls]')!.hidden = false;
+  }
+</script>

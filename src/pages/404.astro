@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import fr from '../i18n/fr';
+import { url } from '../i18n/paths';
+
+const t = { ...fr, meta: { ...fr.meta, title: 'Page introuvable — Oualid Najah' } };
+---
+
+<Base t={t}>
+  <main id="main" class="wrap notfound">
+    <p class="kicker">404</p>
+    <h1>Page introuvable</h1>
+    <p class="lead">Cette page n’existe pas. <span lang="en">This page does not exist.</span></p>
+    <ul class="cta">
+      <li><a class="btn btn-primary" href={url('')}>Retour à l’accueil</a></li>
+      <li><a class="btn" href={url('en/')} hreflang="en" lang="en">English version</a></li>
+    </ul>
+  </main>
+</Base>

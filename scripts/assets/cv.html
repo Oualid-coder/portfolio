@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CV — Oualid Najah — Développeur Backend Go · DevOps</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 296mm; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1c2430; font-size: 8.9pt; line-height: 1.36; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header { padding: 10mm 13mm 5mm; border-bottom: 2.5pt solid #1f5fbf; }
+  h1 { margin: 0; font-size: 25pt; letter-spacing: -0.5pt; }
+  .title { margin: 2pt 0 7pt; color: #1f5fbf; font-size: 13pt; font-weight: 700; }
+  .contact { display: flex; flex-wrap: wrap; gap: 4pt 16pt; color: #3a4656; font-size: 9.4pt; }
+  .contact a { color: inherit; text-decoration: none; }
+  .cols { display: grid; grid-template-columns: 66mm 1fr; flex: 1; }
+  aside { padding: 6mm 5mm 6mm 13mm; background: #f3f5f8; }
+  main { padding: 6mm 13mm 6mm 7mm; }
+  h2 { margin: 0 0 5pt; padding-bottom: 3pt; border-bottom: 1pt solid #c9d6ea; color: #1f5fbf; font-size: 10.4pt; letter-spacing: 1pt; text-transform: uppercase; }
+  section { margin-bottom: 9pt; }
+  aside h3 { margin: 5pt 0 1pt; font-size: 8.9pt; }
+  aside p { margin: 0; color: #3a4656; }
+  .job { margin-bottom: 7pt; }
+  .job-head { display: flex; justify-content: space-between; gap: 10pt; align-items: baseline; }
+  .job h3 { margin: 0; font-size: 10.2pt; }
+  .dates { color: #3a4656; font-size: 9.2pt; white-space: nowrap; }
+  .org { margin: 1pt 0 3pt; color: #1f5fbf; font-weight: 700; }
+  .ctx { margin: 0 0 2pt; color: #3a4656; }
+  ul { margin: 0; padding-left: 11pt; }
+  li { margin-bottom: 1.5pt; }
+  li::marker { color: #1f5fbf; }
+  .stack { margin: 2pt 0 0; color: #3a4656; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Oualid Najah</h1>
+  <p class="title">Développeur Backend Go · DevOps</p>
+  <p class="contact">
+    <span>Paris</span>
+    <a href="mailto:oualid.najah@gmail.com">oualid.najah@gmail.com</a>
+    <a href="https://www.linkedin.com/in/oualid-najah">linkedin.com/in/oualid-najah</a>
+    <a href="https://github.com/Oualid-coder">github.com/Oualid-coder</a>
+  </p>
+</header>
+<div class="cols">
+<aside>
+  <section>
+    <h2>Compétences</h2>
+    <h3>Langages</h3><p>Go, JavaScript, TypeScript, Python, SQL</p>
+    <h3>Back-end</h3><p>Microservices, API REST, GraphQL, webhooks, Node.js, FastAPI</p>
+    <h3>Données</h3><p>PostgreSQL, MongoDB, Redis, Supabase</p>
+    <h3>Infra et DevOps</h3><p>Kubernetes (k3s), Docker, Linux, GitHub Actions, Hetzner, AWS, Vercel, Cloudflare R2</p>
+    <h3>Observabilité</h3><p>Prometheus, Loki, Grafana, alerting</p>
+    <h3>Sécurité</h3><p>govulncheck, Trivy, Doppler, JWT, rate limiting, OWASP</p>
+    <h3>Paiement et API</h3><p>Stripe, Brevo, OSRM, Trainline, Duffel</p>
+    <h3>Front-end et outils</h3><p>React, Next.js, Redux, Tailwind CSS, Testify, Git, Claude Code</p>
+  </section>
+  <section>
+    <h2>Formation</h2>
+    <h3>Bac+3/4 Développeur concepteur logiciel</h3><p>OpenClassrooms · oct. 2022 – oct. 2024, en alternance</p>
+    <h3>Bac+2 Développeur web</h3><p>OpenClassrooms · janv. – juil. 2022</p>
+    <h3>Développeur fullstack JavaScript</h3><p>IFOCOP · déc. 2020 – oct. 2021</p>
+    <h3>Master 2 Ingénierie financière</h3><p>IHET · 2016 – 2018</p>
+  </section>
+  <section>
+    <h2>Langues</h2>
+    <p>Français courant · Anglais C1 · Espagnol B1</p>
+  </section>
+  <section>
+    <h2>Références</h2>
+    <p>Communiquées sur demande.</p>
+  </section>
+</aside>
+<main>
+  <section>
+    <h2>Profil</h2>
+    <p style="margin:0">Développeur backend Go orienté DevOps : je conçois, déploie et exploite des plateformes en production de bout en bout (code, infrastructure, CI/CD, supervision). Depuis avril 2025, je fais tourner seul une plateforme de 7 microservices Go sur Kubernetes, avec paiements Stripe et 31 alertes. Double compétence finance et tech.</p>
+  </section>
+  <section>
+    <h2>Expériences</h2>
+    <div class="job">
+      <div class="job-head"><h3>Développeur Backend Go / DevOps</h3><span class="dates">avr. 2025 – aujourd'hui</span></div>
+      <p class="org">Plateforme de réservation de transport en production · freelance · Paris</p>
+      <ul>
+        <li>7 microservices Go (gateway, auth, devis, réservation, paiement, notifications, cron), PostgreSQL, Redis, front Next.js</li>
+        <li>Stripe : webhooks idempotents sur 14 événements, remboursements, factures et avoirs automatiques</li>
+        <li>Kubernetes (k3s) sur Hetzner ; migration du moteur d'itinéraires OSRM : bascule en ~2 s, 0 erreur 5xx sur 2 064 requêtes, 98–99 % des devis à moins de 5 % d'écart</li>
+        <li>CI/CD GitHub Actions : lint, tests, scan govulncheck, migrations auto, déploiement seulement si la CI est verte</li>
+        <li>Observabilité Prometheus, Loki, Grafana : 31 alertes, diagnostic d'incidents en production</li>
+        <li>Sécurité : durcissement serveurs et pare-feu, secrets centralisés, audit des contrôles d'accès (faille d'autorisation corrigée et couverte par des tests), audits OWASP</li>
+        <li>Sauvegardes quotidiennes (7 jours) ; emails transactionnels Brevo ; documents sur Cloudflare R2</li>
+      </ul>
+    </div>
+    <div class="job">
+      <div class="job-head"><h3>Développeur Python</h3><span class="dates">mai – juin 2026</span></div>
+      <p class="org">Cabinet d'expertise comptable · freelance</p>
+      <ul><li>Outil interne d'analyse des FEC : rapport Excel de 10 onglets et synthèse PDF de 5 pages générés automatiquement (FastAPI, pandas)</li></ul>
+    </div>
+    <div class="job">
+      <div class="job-head"><h3>Développeur Fullstack</h3><span class="dates">janv. – févr. 2025</span></div>
+      <p class="org">VIP Cut's · freelance</p>
+      <ul><li>Application de réservation pour un salon de barbier, livrée en 2 mois (React, Vite, Supabase, Vercel, supervision UptimeRobot)</li></ul>
+    </div>
+    <div class="job">
+      <div class="job-head"><h3>Développeur Fullstack Go / Next.js</h3><span class="dates">oct. 2022 – oct. 2024</span></div>
+      <p class="org">YATAA (ex-Broke and Abroad) · alternance · Levallois-Perret</p>
+      <p class="ctx">Plateforme de bons plans voyage, plus de 100 000 utilisateurs.</p>
+      <ul>
+        <li>Perfect Travel Match : logique backend de l'algorithme de scoring associant des voyageurs par centres d'intérêt</li>
+        <li>Migration de PostgreSQL vers MongoDB : migration des données et adaptation de la couche d'accès</li>
+        <li>Tests unitaires Go (Testify) sur l'ensemble des repositories</li>
+        <li>Intégrations Stripe (paiements, sponsoring, abonnements), Trainline et Duffel ; codes promo, réclamations</li>
+      </ul>
+      <p class="stack">Go, GraphQL, PostgreSQL, MongoDB, AWS, Next.js, React</p>
+    </div>
+    <div class="job">
+      <div class="job-head"><h3>Parcours antérieur et reconversion</h3></div>
+      <ul>
+        <li>2020 : reconversion vers le développement web (autoformation, puis IFOCOP)</li>
+        <li>2019 : conseiller mutualiste, MGEN</li>
+        <li>2018 – 2019 : chargé d'études de crédit aux PME et grands groupes, ATB Bank (Tunis)</li>
+      </ul>
+    </div>
+  </section>
+</main>
+</div>
+</body>
+</html>

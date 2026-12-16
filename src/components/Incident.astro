@@ -1,0 +1,35 @@
+---
+// Un incident au format problème → diagnostic → correction → résultat,
+// avec un petit schéma dessiné pour la page (aucune donnée réelle).
+const { incident, labels, index } = Astro.props;
+const v = incident.visual;
+---
+
+<article class="card incident" id={incident.id} aria-labelledby={`${incident.id}-t`}>
+  <header class="incident-head">
+    <div>
+      <p class="card-kind"><span aria-hidden="true">{index} · </span>{incident.tag}</p>
+      <h4 id={`${incident.id}-t`}>{incident.title}</h4>
+    </div>
+    <div class={`visual visual-${v.kind}`} aria-hidden="true">
+      {v.kind === 'codes' && (
+        <p class="v-codes"><span class="chip chip-bad">{v.from}</span><span class="v-arrow">→</span><span class="chip chip-ok">{v.to}</span></p>
+      )}
+      {v.kind === 'meter' && (
+        <>
+          <p class="v-big">{v.label}</p>
+          <span class="v-meter"><span style={`width:${v.value}%`}></span></span>
+        </>
+      )}
+      <p class="v-caption">{v.caption}</p>
+    </div>
+  </header>
+  <ol class="steps">
+    {incident.steps.map((text: string, i: number) => (
+      <li class={`step step-${i}`}>
+        <p class="step-label">{labels[i]}</p>
+        <p>{text}</p>
+      </li>
+    ))}
+  </ol>
+</article>

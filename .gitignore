@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.lighthouseci/
+.DS_Store
+.env
+.env.*

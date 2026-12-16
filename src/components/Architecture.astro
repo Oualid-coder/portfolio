@@ -1,0 +1,156 @@
+---
+// Schéma d'architecture interactif. Chaque composant est un bouton :
+// survol / focus = aperçu, clic / Entrée = sélection. Les liaisons sont
+// tracées en SVG par le script à partir de la position réelle des boutons.
+const { arch } = Astro.props;
+const byId = Object.fromEntries(arch.nodes.map((n: any) => [n.id, n]));
+---
+
+<div class="arch" data-arch>
+  <div class="arch-board" role="group" aria-label={arch.figureLabel}>
+    <svg class="arch-edges" data-edges aria-hidden="true" focusable="false"></svg>
+    {arch.tiers.map((tier: any) => (
+      <div class={`arch-tier arch-tier-${tier.id}`}>
+        <p class="arch-tier-label">{tier.label}</p>
+        <div class="arch-nodes">
+          {arch.nodes.filter((n: any) => n.tier === tier.id).map((n: any) => (
+            <button
+              type="button"
+              class="arch-node"
+              data-node={n.id}
+              data-links={n.links.join(' ')}
+              aria-pressed="false"
+              aria-describedby="arch-panel"
+            >
+              <span class="arch-node-label">{n.label}</span>
+              <span class="arch-node-tech">{n.tech}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="arch-panel" id="arch-panel">
+    <p class="arch-hint" data-empty>{arch.hint}</p>
+    {arch.nodes.map((n: any) => (
+      <div class="arch-info" data-info={n.id} hidden>
+        <p class="arch-info-title">{n.label} <span>{n.tech}</span></p>
+        <p>{n.role}</p>
+        {n.links.length > 0 && (
+          <p class="arch-info-links">
+            <span>{arch.linksLabel}</span> {n.links.map((id: string) => byId[id].label).join(' · ')}
+          </p>
+        )}
+      </div>
+    ))}
+  </div>
+
+  <details class="arch-list">
+    <summary>{arch.listLabel}</summary>
+    <dl>
+      {arch.nodes.map((n: any) => (
+        <div>
+          <dt>{n.label}</dt>
+          <dd>
+            {n.role}
+            {n.links.length > 0 && <span class="arch-list-links"> {arch.linksLabel} {n.links.map((id: string) => byId[id].label).join(', ')}.</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </details>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-arch]');
+  if (root) {
+    const board = root.querySelector<HTMLElement>('.arch-board')!;
+    const svg = root.querySelector<SVGSVGElement>('[data-edges]')!;
+    const nodes = [...root.querySelectorAll<HTMLButtonElement>('[data-node]')];
+    const infos = [...root.querySelectorAll<HTMLElement>('[data-info]')];
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const byId = new Map(nodes.map((n) => [n.dataset.node!, n]));
+    const edges: { from: string; to: string; el: SVGPathElement }[] = [];
+    const NS = 'http://www.w3.org/2000/svg';
+    // Le gateway est présélectionné : le schéma montre ses liaisons dès l'arrivée.
+    let pinned: string | null = 'gateway';
+
+    // Pastilles aux deux bouts : une liaison qui passe derrière un bloc ne s'y arrête pas.
+    svg.innerHTML = '<defs><marker id="arch-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7"><circle cx="4" cy="4" r="3" fill="context-stroke"/></marker></defs>';
+
+    for (const n of nodes) {
+      for (const to of (n.dataset.links ?? '').split(' ').filter(Boolean)) {
+        const el = document.createElementNS(NS, 'path');
+        svg.appendChild(el);
+        edges.push({ from: n.dataset.node!, to, el });
+      }
+    }
+
+    const draw = () => {
+      const b = board.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`);
+      for (const e of edges) {
+        const a = byId.get(e.from)!.getBoundingClientRect();
+        const c = byId.get(e.to)!.getBoundingClientRect();
+        const down = c.top >= a.top;
+        const x1 = a.left + a.width / 2 - b.left;
+        const y1 = (down ? a.bottom : a.top) - b.top;
+        const x2 = c.left + c.width / 2 - b.left;
+        const y2 = (down ? c.top : c.bottom) - b.top;
+        if (Math.abs(a.top - c.top) < 4) {
+          // Même rangée : liaison horizontale entre les bords.
+          const left = a.left < c.left;
+          const sx = (left ? a.right : a.left) - b.left;
+          const ex = (left ? c.left : c.right) - b.left;
+          const y = a.top + a.height / 2 - b.top;
+          e.el.setAttribute('d', `M${sx},${y} L${ex},${y}`);
+        } else {
+          const my = (y1 + y2) / 2;
+          e.el.setAttribute('d', `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`);
+        }
+      }
+    };
+
+    const show = (id: string | null) => {
+      const related = new Set<string>();
+      if (id) {
+        related.add(id);
+        for (const e of edges) {
+          if (e.from === id) related.add(e.to);
+          if (e.to === id) related.add(e.from);
+        }
+      }
+      root.classList.toggle('has-active', Boolean(id));
+      for (const n of nodes) {
+        const nid = n.dataset.node!;
+        n.classList.toggle('is-active', nid === id);
+        n.classList.toggle('is-linked', nid !== id && related.has(nid));
+      }
+      for (const e of edges) {
+        e.el.classList.toggle('is-on', Boolean(id) && (e.from === id || e.to === id));
+      }
+      for (const info of infos) info.hidden = info.dataset.info !== id;
+      empty.hidden = Boolean(id);
+    };
+
+    for (const n of nodes) {
+      const id = n.dataset.node!;
+      n.addEventListener('mouseenter', () => show(id));
+      n.addEventListener('mouseleave', () => show(pinned));
+      n.addEventListener('focus', () => show(id));
+      n.addEventListener('blur', () => show(pinned));
+      n.addEventListener('click', () => {
+        pinned = pinned === id ? null : id;
+        for (const m of nodes) m.setAttribute('aria-pressed', String(m.dataset.node === pinned));
+        show(pinned ?? id);
+      });
+    }
+
+    draw();
+    byId.get(pinned!)?.setAttribute('aria-pressed', 'true');
+    show(pinned);
+    new ResizeObserver(draw).observe(board);
+    document.fonts?.ready.then(draw);
+  }
+</script>

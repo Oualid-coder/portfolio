@@ -1,0 +1,95 @@
+---
+// Faux terminal : l'état final est dans le HTML (lisible sans JS ni animation).
+// Le script ne fait que rejouer la séquence quand les animations sont permises.
+const { t } = Astro.props;
+const pods = [
+  ['gateway-7d9f8b-x2kqp', '12d'],
+  ['auth-5c6d7f-m4ztn', '12d'],
+  ['quote-6b8c9d-h8wlr', '3d'],
+  ['booking-79c5d6-q7vjd', '12d'],
+  ['payment-5f7b8c-t3nsg', '12d'],
+  ['notify-6d5c7b-k9pxc', '12d'],
+];
+// Le service cron tourne en CronJobs : son dernier pod est terminé, pas « Running ».
+const job = ['cron-29412360-zr5tw', '4m'];
+const command = 'kubectl get pods -n prod';
+---
+
+<figure class="terminal">
+  <div class="terminal-bar" aria-hidden="true">
+    <span class="tl"></span><span class="tl"></span><span class="tl"></span>
+    <span class="terminal-title">{t.title}</span>
+  </div>
+  <div class="terminal-body" role="img" aria-label={t.alt} data-terminal data-command={command}>
+    <p class="t-line"><span class="t-prompt">$</span> <span data-cmd>{command}</span><span class="t-caret" data-caret></span></p>
+    <div class="t-table">
+      <p class="t-row t-head" data-row><span>NAME</span><span>READY</span><span>STATUS</span><span class="t-age">AGE</span></p>
+      {pods.map(([name, age]) => (
+        <p class="t-row" data-row data-pod>
+          <span>{name}</span><span data-ready>1/1</span><span class="t-ok" data-status>Running</span><span class="t-age">{age}</span>
+        </p>
+      ))}
+      <p class="t-row" data-row>
+        <span>{job[0]}</span><span>0/1</span><span class="t-done">Completed</span><span class="t-age">{job[1]}</span>
+      </p>
+    </div>
+    <p class="t-line t-summary" data-summary><span class="t-ok">✓</span> 6/6 Running · cron Completed</p>
+  </div>
+  <figcaption>{t.note}</figcaption>
+</figure>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-terminal]');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root && !still) {
+    const cmd = root.querySelector<HTMLElement>('[data-cmd]')!;
+    const caret = root.querySelector<HTMLElement>('[data-caret]')!;
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+    const pods = [...root.querySelectorAll<HTMLElement>('[data-pod]')];
+    const summary = root.querySelector<HTMLElement>('[data-summary]')!;
+    const text = root.dataset.command ?? '';
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    const setPending = (pod: HTMLElement) => {
+      pod.querySelector<HTMLElement>('[data-ready]')!.textContent = '0/1';
+      const s = pod.querySelector<HTMLElement>('[data-status]')!;
+      s.textContent = 'Pending';
+      s.className = 't-wait';
+    };
+    const setRunning = (pod: HTMLElement) => {
+      pod.querySelector<HTMLElement>('[data-ready]')!.textContent = '1/1';
+      const s = pod.querySelector<HTMLElement>('[data-status]')!;
+      s.textContent = 'Running';
+      s.className = 't-ok';
+    };
+
+    const play = async () => {
+      // La hauteur est réservée par le HTML : on masque sans retirer du flux.
+      rows.forEach((r) => (r.style.visibility = 'hidden'));
+      summary.style.visibility = 'hidden';
+      pods.forEach(setPending);
+      cmd.textContent = '';
+      caret.hidden = false;
+      await wait(500);
+      for (const ch of text) {
+        cmd.textContent += ch;
+        await wait(38);
+      }
+      await wait(350);
+      caret.hidden = true;
+      for (const r of rows) {
+        r.style.visibility = 'visible';
+        await wait(70);
+      }
+      for (const pod of pods) {
+        await wait(260);
+        setRunning(pod);
+      }
+      await wait(200);
+      summary.style.visibility = 'visible';
+    };
+
+    play();
+  }
+</script>

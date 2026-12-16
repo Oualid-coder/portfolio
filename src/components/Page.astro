@@ -1,0 +1,188 @@
+---
+import Base from '../layouts/Base.astro';
+import Terminal from './Terminal.astro';
+import Architecture from './Architecture.astro';
+import Incident from './Incident.astro';
+import Projects from './Projects.astro';
+import { url } from '../i18n/paths';
+
+const { t } = Astro.props;
+const EMAIL = 'oualid.najah@gmail.com';
+const LINKEDIN = 'https://www.linkedin.com/in/oualid-najah';
+const GITHUB = 'https://github.com/Oualid-coder';
+const CV = url('cv-oualid-najah.pdf');
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const [about, study, projects, skills, journey, contact] = t.nav.items;
+---
+
+<Base t={t}>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href={url(t.path)}>
+        <span class="brand-mark" aria-hidden="true">on</span>
+        <span class="brand-name">oualid<span class="dim">.najah</span></span>
+      </a>
+      <nav class="nav" aria-label={t.nav.label}>
+        <ul>
+          {t.nav.items.map((item: any) => (
+            <li><a href={`#${item.id}`}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="lang" href={url(t.nav.switch.href)} hreflang={t.nav.switch.hreflang} lang={t.nav.switch.hreflang} aria-label={`${t.nav.switch.label} — ${t.nav.switch.title}`}>
+        {t.nav.switch.label}
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero wrap">
+      <div class="hero-text">
+        <p class="kicker"><span class="dot" aria-hidden="true"></span>{t.hero.kicker}</p>
+        <h1>
+          <span class="h1-name">{t.hero.name}</span><span class="sr-only"> — </span>
+          <span class="h1-title">{t.hero.title}</span>
+        </h1>
+        <p class="lead">{t.hero.lead}</p>
+        <p class="sub">{t.hero.sub}</p>
+        <ul class="cta">
+          <li>
+            <a class="btn btn-primary" href={CV} download>
+              {t.hero.cta.cv} <span class="btn-note">{t.hero.cta.cvNote}</span>
+            </a>
+          </li>
+          <li><a class="btn" href={LINKEDIN} rel="noopener me">{t.hero.cta.linkedin}</a></li>
+          <li><a class="btn" href={GITHUB} rel="noopener me">{t.hero.cta.github}</a></li>
+          <li><a class="btn" href={`mailto:${EMAIL}`}>{t.hero.cta.email}</a></li>
+        </ul>
+      </div>
+      <Terminal t={t.hero.terminal} />
+    </section>
+
+    <section id={about.id} class="section wrap" aria-labelledby="t-about">
+      <h2 id="t-about"><span class="idx" aria-hidden="true">01</span>{t.about.title}</h2>
+      <div class="about">
+        <div class="prose">
+          {t.about.paragraphs.map((p: string) => <p>{p}</p>)}
+        </div>
+        <dl class="facts">
+          {t.about.facts.map((f: any) => (
+            <div class="fact">
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section id={study.id} class="section wrap" aria-labelledby="t-case">
+      <h2 id="t-case"><span class="idx" aria-hidden="true">02</span>{t.caseStudy.title}</h2>
+      <p class="kicker kicker-plain">{t.caseStudy.kicker}</p>
+      <p class="intro">{t.caseStudy.intro}</p>
+      <p class="note">{t.caseStudy.disclaimer}</p>
+
+      <h3 class="h3">{t.caseStudy.arch.title}</h3>
+      <Architecture arch={t.caseStudy.arch} />
+
+      <h3 class="h3">{t.caseStudy.incidentsTitle}</h3>
+      <div class="incidents">
+        {t.caseStudy.incidents.map((inc: any, i: number) => (
+          <Incident incident={inc} labels={t.caseStudy.stepLabels} index={num(i)} />
+        ))}
+      </div>
+    </section>
+
+    <section id={projects.id} class="section wrap" aria-labelledby="t-projects">
+      <h2 id="t-projects"><span class="idx" aria-hidden="true">03</span>{t.projects.title}</h2>
+      <p class="intro">{t.projects.intro}</p>
+      <Projects t={t.projects} github={GITHUB} />
+    </section>
+
+    <section id={skills.id} class="section wrap" aria-labelledby="t-skills">
+      <h2 id="t-skills"><span class="idx" aria-hidden="true">04</span>{t.skills.title}</h2>
+      <div class="skills">
+        {t.skills.groups.map((g: any) => (
+          <div class="card skill">
+            <h3>{g.name}</h3>
+            <ul class="tags">
+              {g.items.map((it: string) => <li>{it}</li>)}
+            </ul>
+            {g.note && <p class="skill-note">{g.note}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id={journey.id} class="section wrap" aria-labelledby="t-journey">
+      <h2 id="t-journey"><span class="idx" aria-hidden="true">05</span>{t.timeline.title}</h2>
+      <div class="journey">
+        <div>
+          <h3 class="h3">{t.timeline.workTitle}</h3>
+          <ol class="timeline">
+            {t.timeline.work.map((w: any) => (
+              <li>
+                <p class="period">{w.period}</p>
+                <h4>{w.role}</h4>
+                <p class="org">{w.org}</p>
+                <ul class="bullets">
+                  {w.points.map((pt: string) => <li>{pt}</li>)}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div>
+          <h3 class="h3">{t.timeline.eduTitle}</h3>
+          <ol class="timeline timeline-compact">
+            {t.timeline.education.map((e: any) => (
+              <li>
+                <p class="period">{e.period}</p>
+                <h4>{e.role}</h4>
+                <p class="org">{e.org}</p>
+              </li>
+            ))}
+          </ol>
+          <h3 class="h3">{t.timeline.earlierTitle}</h3>
+          <ol class="timeline timeline-compact">
+            {t.timeline.earlier.map((e: any) => (
+              <li>
+                <p class="period">{e.period}</p>
+                <h4>{e.role}</h4>
+                <p class="org">{e.org}</p>
+              </li>
+            ))}
+          </ol>
+          <h3 class="h3">{t.timeline.languagesTitle}</h3>
+          <p class="languages">{t.timeline.languages}</p>
+        </div>
+      </div>
+    </section>
+
+    <section id={contact.id} class="section wrap contact" aria-labelledby="t-contact">
+      <h2 id="t-contact"><span class="idx" aria-hidden="true">06</span>{t.contact.title}</h2>
+      <p class="intro">{t.contact.lead}</p>
+      <ul class="contact-list">
+        <li>
+          <span class="contact-label">{t.contact.emailLabel}</span>
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        </li>
+        <li>
+          <span class="contact-label">{t.contact.linkedinLabel}</span>
+          <a href={LINKEDIN} rel="noopener me">linkedin.com/in/oualid-najah</a>
+        </li>
+        <li>
+          <span class="contact-label">{t.contact.githubLabel}</span>
+          <a href={GITHUB} rel="noopener me">github.com/Oualid-coder</a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 Oualid Najah · {t.footer.built}</p>
+      <a href="#main">{t.footer.top} <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+</Base>
