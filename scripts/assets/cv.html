@@ -86,7 +86,7 @@
       <ul>
         <li>7 microservices Go (gateway, auth, devis, réservation, paiement, notifications, cron), PostgreSQL, Redis, front Next.js</li>
         <li>Stripe : webhooks idempotents sur 14 événements, remboursements, factures et avoirs automatiques</li>
-        <li>Kubernetes (k3s) sur Hetzner ; migration du moteur d'itinéraires OSRM : bascule en ~2 s, 0 erreur 5xx sur 2 064 requêtes, 98–99 % des devis à moins de 5 % d'écart</li>
+        <li>Kubernetes (k3s) sur Hetzner ; migration du moteur d'itinéraires OSRM : bascule en ~2 s, 0 erreur 5xx sur 2 064 requêtes, 98,6 % des devis à moins de 5 % d'écart sur 1 815 comparés</li>
         <li>CI/CD GitHub Actions : lint, tests, scan govulncheck, migrations auto, déploiement seulement si la CI est verte</li>
         <li>Observabilité Prometheus, Loki, Grafana : 31 alertes, diagnostic d'incidents en production</li>
         <li>Sécurité : durcissement serveurs et pare-feu, secrets centralisés, audit des contrôles d'accès (faille d'autorisation corrigée et couverte par des tests), audits OWASP</li>

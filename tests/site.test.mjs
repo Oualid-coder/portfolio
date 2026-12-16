@@ -44,10 +44,10 @@ test('Trivy : cité dans les compétences et go-event-orders, jamais dans l’é
 });
 
 test('CV : mêmes dates et mêmes chiffres que le site', () => {
-  const t = text(cv).replaceAll("'", '’');
+  const t = text(cv).replaceAll("'", '’').replaceAll('\u00a0', ' ');
   for (const d of DATES) assert.ok(t.includes(d), `date absente du CV : ${d}`);
-  for (const n of ['7 microservices', '14 événements', '31 alertes', '100 000 utilisateurs', '98–99 % des devis à moins de 5 % d’écart']) assert.ok(t.includes(n), `absent du CV : ${n}`);
-  assert.doesNotMatch(t, /inchangés|sans coupure|erreur côté client/);
+  for (const n of ['7 microservices', '14 événements', '31 alertes', '100 000 utilisateurs', '98,6 % des devis à moins de 5 % d’écart sur 1 815 comparés']) assert.ok(t.includes(n), `absent du CV : ${n}`);
+  assert.doesNotMatch(t, /98–99|inchangés|sans coupure|erreur côté client/);
 });
 
 test('projets : uniquement les trois projets retenus', () => {
@@ -86,7 +86,7 @@ test('les chiffres clés figurent dans les deux langues', () => {
   for (const html of [fr, en]) {
     const t = text(html);
     assert.match(t, /7\s(Go\s)?microservices/);
-    for (const n of [/31\s/, /14\s/, /605/, /98–99/]) assert.match(t, n);
+    for (const n of [/31\s/, /14\s/, /605/, /98[,.]6\s?%/, /1[\s,]815/]) assert.match(t, n);
   }
   assert.match(text(fr), /100\s000/);
   assert.ok(text(en).includes('100,000'));
