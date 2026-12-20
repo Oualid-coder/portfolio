@@ -1,7 +1,7 @@
 // Tests sur le site construit : lancer `npm run build` avant `npm test`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { extractLinks, resolveInternal, checkLocal } from '../scripts/check-links.mjs';
 
 const fr = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
@@ -48,6 +48,23 @@ test('CV : mêmes dates et mêmes chiffres que le site', () => {
   for (const d of DATES) assert.ok(t.includes(d), `date absente du CV : ${d}`);
   for (const n of ['7 microservices', '14 événements', '31 alertes', '100 000 utilisateurs', '98,6 % des devis à moins de 5 % d’écart sur 1 815 comparés']) assert.ok(t.includes(n), `absent du CV : ${n}`);
   assert.doesNotMatch(t, /98–99|inchangés|sans coupure|erreur côté client/);
+});
+
+test('terminal : six services en Running 1/1, jamais d’état Pending, même dans les scripts', () => {
+  for (const html of [fr, en]) {
+    const term = html.slice(html.indexOf('data-terminal'), html.indexOf('</figure>', html.indexOf('data-terminal')));
+    assert.equal((term.match(/<span>1\/1<\/span><span class="t-ok">Running<\/span>/g) ?? []).length, 6);
+    assert.doesNotMatch(html, /Pending|CrashLoop|Error<\/span>/);
+  }
+  for (const f of readdirSync(new URL('../dist/_astro/', import.meta.url))) {
+    assert.doesNotMatch(readFileSync(new URL(`../dist/_astro/${f}`, import.meta.url), 'utf8'), /Pending/, f);
+  }
+});
+
+test('incident 502 → 499 : chiffres du relevé de production (12 × 502, 70 × 200), sans approximation', () => {
+  assert.match(text(fr), /12\sréponses\s502\spour\s70\sréponses\s200/);
+  assert.match(text(en), /12\sresponses with status 502 against 70\swith status 200/);
+  for (const html of [fr, en]) assert.doesNotMatch(text(html), /environ 70|about 70|300 ms/);
 });
 
 test('projets : uniquement les trois projets retenus', () => {

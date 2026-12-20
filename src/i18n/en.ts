@@ -106,7 +106,7 @@ export default {
         title: '502 alerts that were not outages',
         visual: { kind: 'codes', from: '502', to: '499', caption: 'client cancellation ≠ server error' },
         steps: [
-          'The gateway 5xx error-rate alert fires: 12 responses with status 502 against about 70 with status 200 on address autocomplete, for requests lasting 5 to 300 ms.',
+          'The gateway 5xx error-rate alert fires. On address autocomplete, the logs count 12 responses with status 502 against 70 with status 200.',
           'Reading the production logs: all 12 errors are cancellations. On every keystroke the browser cancels the previous request, and the 502 was sent to a client that had already left.',
           'A client cancellation now returns 499 and is logged quietly; a real failure stays a 502 / 503. Safeguard: a cancellation after 30 s is still an error, so a frozen upstream is not hidden. The alert rule excludes 499s.',
           'In production, a cancelled request no longer produces an error or an alert. The 5xx alert only fires for real outages.',

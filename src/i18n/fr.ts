@@ -108,7 +108,7 @@ export default typo({
         title: 'Des alertes 502 qui n’étaient pas des pannes',
         visual: { kind: 'codes', from: '502', to: '499', caption: 'annulation client ≠ erreur serveur' },
         steps: [
-          'L’alerte de taux d’erreurs 5xx du gateway se déclenche : 12 réponses 502 pour environ 70 réponses 200 sur l’autocomplétion d’adresses, avec des requêtes de 5 à 300 ms.',
+          'L’alerte de taux d’erreurs 5xx du gateway se déclenche. Sur l’autocomplétion d’adresses, le relevé compte 12 réponses 502 pour 70 réponses 200.',
           'Lecture des journaux de production : les 12 erreurs correspondent toutes à une annulation. À chaque frappe, le navigateur annule la requête précédente, et le 502 partait vers un client déjà parti.',
           'Une annulation par le client renvoie désormais 499, journalisée sans bruit ; une vraie panne reste en 502 / 503. Garde-fou : une annulation après 30 s reste une erreur, pour ne pas masquer un service figé. La règle d’alerte exclut les 499.',
           'En production, une requête annulée ne produit plus ni erreur ni alerte. L’alerte 5xx ne sonne plus que pour de vraies pannes.',

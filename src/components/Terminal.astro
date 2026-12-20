@@ -1,6 +1,7 @@
 ---
 // Faux terminal : l'état final est dans le HTML (lisible sans JS ni animation).
-// Le script ne fait que rejouer la séquence quand les animations sont permises.
+// Le script ne fait que rejouer la séquence quand les animations sont permises :
+// les lignes apparaissent une à une, déjà « Running », jamais dans un état intermédiaire.
 const { t } = Astro.props;
 const pods = [
   ['gateway-7d9f8b-x2kqp', '12d'],
@@ -26,7 +27,7 @@ const command = 'kubectl get pods -n prod';
       <p class="t-row t-head" data-row><span>NAME</span><span>READY</span><span>STATUS</span><span class="t-age">AGE</span></p>
       {pods.map(([name, age]) => (
         <p class="t-row" data-row data-pod>
-          <span>{name}</span><span data-ready>1/1</span><span class="t-ok" data-status>Running</span><span class="t-age">{age}</span>
+          <span>{name}</span><span>1/1</span><span class="t-ok">Running</span><span class="t-age">{age}</span>
         </p>
       ))}
       <p class="t-row" data-row>
@@ -46,29 +47,14 @@ const command = 'kubectl get pods -n prod';
     const cmd = root.querySelector<HTMLElement>('[data-cmd]')!;
     const caret = root.querySelector<HTMLElement>('[data-caret]')!;
     const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
-    const pods = [...root.querySelectorAll<HTMLElement>('[data-pod]')];
     const summary = root.querySelector<HTMLElement>('[data-summary]')!;
     const text = root.dataset.command ?? '';
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-    const setPending = (pod: HTMLElement) => {
-      pod.querySelector<HTMLElement>('[data-ready]')!.textContent = '0/1';
-      const s = pod.querySelector<HTMLElement>('[data-status]')!;
-      s.textContent = 'Pending';
-      s.className = 't-wait';
-    };
-    const setRunning = (pod: HTMLElement) => {
-      pod.querySelector<HTMLElement>('[data-ready]')!.textContent = '1/1';
-      const s = pod.querySelector<HTMLElement>('[data-status]')!;
-      s.textContent = 'Running';
-      s.className = 't-ok';
-    };
 
     const play = async () => {
       // La hauteur est réservée par le HTML : on masque sans retirer du flux.
       rows.forEach((r) => (r.style.visibility = 'hidden'));
       summary.style.visibility = 'hidden';
-      pods.forEach(setPending);
       cmd.textContent = '';
       caret.hidden = false;
       await wait(500);
@@ -81,10 +67,6 @@ const command = 'kubectl get pods -n prod';
       for (const r of rows) {
         r.style.visibility = 'visible';
         await wait(70);
-      }
-      for (const pod of pods) {
-        await wait(260);
-        setRunning(pod);
       }
       await wait(200);
       summary.style.visibility = 'visible';

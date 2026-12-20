@@ -460,10 +460,6 @@ h1 {
   color: var(--green);
 }
 
-.t-wait {
-  color: var(--amber);
-}
-
 .t-done {
   color: var(--muted);
 }
