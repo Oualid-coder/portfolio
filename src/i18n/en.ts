@@ -187,7 +187,7 @@ export default {
     eduTitle: 'Education',
     earlierTitle: 'Earlier career',
     languagesTitle: 'Languages',
-    languages: 'French (fluent) · English C1 · Spanish B1',
+    languages: 'French: native · English C1 · Spanish B1',
     work: [
       {
         period: 'Apr 2025 – present',

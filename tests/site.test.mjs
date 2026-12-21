@@ -114,6 +114,14 @@ test('les deux langues ont la même structure', () => {
   assert.equal(shape(fr), shape(en));
 });
 
+test('langues : français langue maternelle sur le site (FR, EN) et dans le CV', () => {
+  const flat = (s) => text(s).replace(/\s+/g, ' ');
+  assert.ok(flat(fr).includes('Français langue maternelle · Anglais C1 · Espagnol B1'));
+  assert.ok(flat(en).includes('French: native · English C1 · Spanish B1'));
+  assert.ok(flat(cv).includes('Français langue maternelle · Anglais C1 · Espagnol B1'));
+  for (const s of [fr, en, cv]) assert.doesNotMatch(text(s), /Français courant|French \(fluent\)/);
+});
+
 test('typographie française : espaces insécables avant la ponctuation haute', () => {
   assert.doesNotMatch(text(fr), /\p{L} [:;?!%»]/u);
   assert.doesNotMatch(text(en), /\p{L} [:;?!]/u);

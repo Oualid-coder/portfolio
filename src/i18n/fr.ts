@@ -189,7 +189,7 @@ export default typo({
     eduTitle: 'Formation',
     earlierTitle: 'Parcours antérieur et reconversion',
     languagesTitle: 'Langues',
-    languages: 'Français courant · Anglais C1 · Espagnol B1',
+    languages: 'Français langue maternelle · Anglais C1 · Espagnol B1',
     work: [
       {
         period: 'avr. 2025 – aujourd’hui',
