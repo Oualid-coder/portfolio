@@ -1,6 +1,9 @@
 ---
 // Un incident au format problème → diagnostic → correction → résultat,
 // avec un petit schéma dessiné pour la page (aucune donnée réelle).
+// Sert aussi aux cartes de décision des études de cas : le schéma est alors facultatif
+// et « link » ajoute un lien vers la source (un ADR, un test).
+import { rich } from '../i18n/rich';
 const { incident, labels, index } = Astro.props;
 const v = incident.visual;
 ---
@@ -11,7 +14,7 @@ const v = incident.visual;
       <p class="card-kind"><span aria-hidden="true">{index} · </span>{incident.tag}</p>
       <h4 id={`${incident.id}-t`}>{incident.title}</h4>
     </div>
-    <div class={`visual visual-${v.kind}`} aria-hidden="true">
+    {v && <div class={`visual visual-${v.kind}`} aria-hidden="true">
       {v.kind === 'codes' && (
         <p class="v-codes"><span class="chip chip-bad">{v.from}</span><span class="v-arrow">→</span><span class="chip chip-ok">{v.to}</span></p>
       )}
@@ -22,14 +25,17 @@ const v = incident.visual;
         </>
       )}
       <p class="v-caption">{v.caption}</p>
-    </div>
+    </div>}
   </header>
   <ol class="steps">
     {incident.steps.map((text: string, i: number) => (
       <li class={`step step-${i}`}>
         <p class="step-label">{labels[i]}</p>
-        <p>{text}</p>
+        <p set:html={rich(text)} />
       </li>
     ))}
   </ol>
+  {incident.link && (
+    <p class="incident-link"><a class="card-link" href={incident.link.href} rel="noopener">{incident.link.label} <span aria-hidden="true">→</span></a></p>
+  )}
 </article>

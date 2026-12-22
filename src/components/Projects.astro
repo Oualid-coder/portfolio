@@ -1,7 +1,9 @@
 ---
 // Carrousel natif (CSS scroll-snap). Sans JavaScript, il défile au doigt, à la molette
 // et au clavier ; le script n'ajoute que les boutons précédent / suivant.
-const { t, github } = Astro.props;
+import { url } from '../i18n/paths';
+
+const { t, github, home = '' } = Astro.props;
 ---
 
 <div data-carousel>
@@ -30,6 +32,11 @@ const { t, github } = Astro.props;
               </a>
             ) : (
               <p class="card-link card-private">{t.privateLabel}</p>
+            )}
+            {p.study && (
+              <a class="card-link" href={url(home + p.study)}>
+                {t.studyLabel}<span class="sr-only"> — {p.name}</span> <span aria-hidden="true">→</span>
+              </a>
             )}
             {p.live && (
               <a class="card-link" href={p.live} rel="noopener">

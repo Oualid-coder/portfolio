@@ -2,10 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { extractLinks, resolveInternal, checkLocal } from '../scripts/check-links.mjs';
+import { extractLinks, extractIds, resolveInternal, checkLocal } from '../scripts/check-links.mjs';
+import { SKILLS, analyse } from '../src/lib/offer.mjs';
 
 const fr = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 const en = readFileSync(new URL('../dist/en/index.html', import.meta.url), 'utf8');
+const page = (path) => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), 'utf8');
+const relayFr = page('relay/');
+const relayEn = page('en/relay/');
+const geoFr = page('go-event-orders/');
+const geoEn = page('en/go-event-orders/');
 const cv = readFileSync(new URL('../scripts/assets/cv.html', import.meta.url), 'utf8');
 const DATES = ['avr. 2025 – aujourd’hui', 'mai – juin 2026', 'janv. – févr. 2025', 'oct. 2022 – oct. 2024', 'janv. – juil. 2022', 'déc. 2020 – oct. 2021', '2016 – 2018', '2018 – 2019'];
 const text = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
@@ -79,7 +85,10 @@ test('Terraform : dans la fiche go-event-orders et dans les compétences, pas da
     const section = (id) => text(html.slice(html.indexOf(`<section id="${id}"`)).split('</section>')[0]);
     assert.match(section('projets'), /Terraform 1\.17\.3/);
     assert.match(section('competences'), /Terraform/);
-    assert.doesNotMatch(section('etude-de-cas'), /terraform/i);
+    // L'étude de cas de la plateforme de transport, elle, ne revendique pas Terraform.
+    const transport = text(html.slice(html.indexOf('id="etude-transport"'), html.indexOf('<section id="projets"')));
+    assert.ok(transport.length > 200);
+    assert.doesNotMatch(transport, /terraform/i);
   }
 });
 
@@ -92,9 +101,10 @@ test('projets : uniquement les trois projets retenus', () => {
 
 test('liens des projets : dépôts publics, et VIP Cut’s sans lien GitHub', () => {
   for (const html of [fr, en]) {
-    const track = html.slice(html.indexOf('id="projects-track"'), html.indexOf('id="competences"'));
+    const track = html.slice(html.indexOf('id="projects-track"'), html.indexOf('id="methode"'));
     assert.deepEqual(extractLinks(track), [
       'https://github.com/Oualid-coder/go-event-orders',
+      html === fr ? '/portfolio/go-event-orders/' : '/portfolio/en/go-event-orders/',
       'https://github.com/Oualid-coder/fec-analyzer',
       'https://vip-cuts.vercel.app/',
     ]);
@@ -151,5 +161,94 @@ test('balises SEO et langue', () => {
     assert.match(html, /property="og:image" content="https:\/\/oualid-coder\.github\.io\/portfolio\/og\.png"/);
     assert.match(html, /hreflang="en"/);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+  }
+});
+
+test('accueil : trois études de cas mises en avant, chacune avec son lien', () => {
+  for (const [html, prefix] of [[fr, '/portfolio/'], [en, '/portfolio/en/']]) {
+    const cards = html.slice(html.indexOf('<ul class="cases"'), html.indexOf('id="etude-transport"'));
+    assert.equal((cards.match(/class="card case-card"/g) ?? []).length, 3);
+    assert.deepEqual(extractLinks(cards), ['#etude-transport', `${prefix}relay/`, `${prefix}go-event-orders/`]);
+    assert.doesNotMatch(text(cards), /trivy/i);
+  }
+});
+
+test('études de cas : même structure en français et en anglais, un seul h1, canonical et alternates', () => {
+  const shape = (html) => [...html.matchAll(/<(h[1-4]|section|article|button|table|figure)\b/g)].map((m) => m[1]).join(',');
+  for (const [a, b, path] of [[relayFr, relayEn, 'relay/'], [geoFr, geoEn, 'go-event-orders/']]) {
+    assert.equal(shape(a), shape(b));
+    for (const html of [a, b]) assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+    assert.match(a, new RegExp(`<link rel="canonical" href="https://oualid-coder\\.github\\.io/portfolio/${path}"`));
+    assert.match(b, new RegExp(`<link rel="canonical" href="https://oualid-coder\\.github\\.io/portfolio/en/${path}"`));
+    assert.match(a, new RegExp(`hreflang="en" href="https://oualid-coder\\.github\\.io/portfolio/en/${path}"`));
+    assert.match(a, /<html lang="fr"/);
+    assert.match(b, /<html lang="en"/);
+  }
+  assert.doesNotMatch(text(relayFr), /\p{L} [:;?!%»]/u);
+  assert.doesNotMatch(text(geoFr), /\p{L} [:;?!%»]/u);
+});
+
+test('relay : projet personnel, chiffres du test de chaos tels que mesurés, limites écrites', () => {
+  const flat = (html) => text(html).replace(/[\s\u00a0\u202f]+/g, ' ');
+  for (const n of ['Projet personnel de démonstration', '1 000 demandes acceptées', '16,0 s', '122 ms', 'p50 36 ms, p95 122 ms, p99 175 ms, maximum 331 ms', '492 codes sont partis par SMS, 508 par WhatsApp, 0 par e-mail', '412 Precondition Failed', 'jamais appliqué', 'Seule la file est multi-cloud', 'jamais été appelé contre la vraie API']) assert.ok(flat(relayFr).includes(n), n);
+  for (const n of ['Personal demonstration project', '1,000 accepted requests', '16.0 s', '122 ms', 'p50 36 ms, p95 122 ms, p99 175 ms, maximum 331 ms', '492 codes went by SMS, 508 by WhatsApp, 0 by email', '412 Precondition Failed', 'never applied', 'Only the queue is multi-cloud', 'never called against the real API']) assert.ok(flat(relayEn).includes(n), n);
+  for (const html of [relayFr, relayEn]) {
+    assert.match(html, /href="https:\/\/github\.com\/Oualid-coder\/relay"/);
+    assert.equal((html.match(/class="chart-group"/g) ?? []).length, 3);
+    assert.doesNotMatch(html, /mermaid/i);
+  }
+});
+
+test('go-event-orders : quatre ADR liés, six preuves liées, aucun chiffre de performance', () => {
+  for (const html of [geoFr, geoEn]) {
+    const adr = [...html.matchAll(/href="(https:\/\/github\.com\/Oualid-coder\/go-event-orders\/blob\/main\/docs\/adr\/[^"]+)"/g)].map((m) => m[1]);
+    assert.equal(new Set(adr).size, 4);
+    assert.equal((html.match(/<article class="card incident"/g) ?? []).length, 4);
+    assert.equal((html.match(/_test\.go"/g) ?? []).length, 6);
+    assert.equal((html.match(/data-arch /g) ?? []).length, 2);
+    // Seule durée citée : l'intervalle de scrutation par défaut du relais (une valeur de configuration).
+    assert.doesNotMatch(text(html).replace(/250[\s\u00a0\u202f]ms/g, ''), /\d[\s\u00a0\u202f]?(ms|req\/s|rps)\b/);
+    assert.doesNotMatch(html, /mermaid/i);
+  }
+});
+
+test('comment je travaille : cinq habitudes, chacune avec un exemple lié', () => {
+  for (const html of [fr, en]) {
+    const section = html.slice(html.indexOf('<section id="methode"')).split('</section>')[0];
+    assert.equal((section.match(/class="card flow-step"/g) ?? []).length, 5);
+    assert.equal(extractLinks(section).length, 5);
+  }
+});
+
+test('vérificateur d’offre : synonymes reconnus, mots voisins non confondus', () => {
+  const ids = (r) => [r.matched.map((s) => s.id), r.missing.map((s) => s.id)];
+  assert.deepEqual(ids(analyse('Golang, K8s, IaC, Postgres')), [['go', 'postgresql', 'kubernetes', 'terraform'], []]);
+  assert.deepEqual(ids(analyse('JavaScript')), [['javascript'], []]);
+  assert.deepEqual(ids(analyse('Java, C# et .NET')), [[], ['java', 'csharp']]);
+  assert.deepEqual(ids(analyse('We go to market; react quickly to the rest. Vue d’ensemble du poste.')), [[], []]);
+  assert.deepEqual(ids(analyse('Go, React, REST, Vue.js')), [['go', 'rest', 'react'], ['vue']]);
+  assert.deepEqual(ids(analyse('')), [[], []]);
+  assert.deepEqual(ids(analyse(undefined)), [[], []]);
+});
+
+test('vérificateur d’offre : chaque preuve pointe vers une ancre qui existe, dans les deux langues', () => {
+  const ids = { '': [fr, en], 'relay/': [relayFr, relayEn], 'go-event-orders/': [geoFr, geoEn] };
+  assert.equal(new Set(SKILLS.map((s) => s.id)).size, SKILLS.length);
+  for (const s of SKILLS) {
+    assert.equal(Boolean(s.proof), s.have, s.id);
+    if (!s.proof) continue;
+    for (const html of ids[s.proof.page]) assert.ok(extractIds(html).has(s.proof.hash), `${s.id} -> ${s.proof.page}#${s.proof.hash}`);
+  }
+});
+
+test('vérificateur d’offre : aucun envoi réseau ni stockage dans le code, mention visible, trois exemples', () => {
+  const source = readFileSync(new URL('../src/lib/offer.mjs', import.meta.url), 'utf8') + readFileSync(new URL('../src/components/Offer.astro', import.meta.url), 'utf8').split('<script>')[1];
+  assert.doesNotMatch(source, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|document\.cookie|innerHTML|\.src\s*=|<form/);
+  for (const html of [fr, en]) {
+    const section = html.slice(html.indexOf('<section id="offre"')).split('</section>')[0];
+    assert.match(text(section), /reste dans votre navigateur|stays in your browser/);
+    assert.equal((section.match(/data-example="/g) ?? []).length, 3);
+    assert.match(section, /<label class="offer-label" for="offer-text">/);
+    assert.doesNotMatch(section, /<form/);
   }
 });

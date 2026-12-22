@@ -4,6 +4,7 @@ import Terminal from './Terminal.astro';
 import Architecture from './Architecture.astro';
 import Incident from './Incident.astro';
 import Projects from './Projects.astro';
+import Offer from './Offer.astro';
 import { url } from '../i18n/paths';
 
 const { t } = Astro.props;
@@ -12,7 +13,9 @@ const LINKEDIN = 'https://www.linkedin.com/in/oualid-najah';
 const GITHUB = 'https://github.com/Oualid-coder';
 const CV = url('cv-oualid-najah.pdf');
 const num = (i: number) => String(i + 1).padStart(2, '0');
-const [about, study, projects, skills, journey, contact] = t.nav.items;
+const [about, study, projects, method, offer, skills, journey, contact] = t.nav.items;
+// Lien vers une page de ce site dans la langue courante, avec une ancre facultative.
+const link = (page = '', anchor = '') => (page ? `${url(t.path + page)}${anchor ? `#${anchor}` : ''}` : `#${anchor}`);
 ---
 
 <Base t={t}>
@@ -77,7 +80,25 @@ const [about, study, projects, skills, journey, contact] = t.nav.items;
     </section>
 
     <section id={study.id} class="section wrap" aria-labelledby="t-case">
-      <h2 id="t-case"><span class="idx" aria-hidden="true">02</span>{t.caseStudy.title}</h2>
+      <h2 id="t-case"><span class="idx" aria-hidden="true">02</span>{t.caseStudy.heading}</h2>
+      <p class="intro">{t.caseStudy.lead}</p>
+      <ul class="cases">
+        {t.caseStudy.cases.map((c: any) => (
+          <li class="card case-card">
+            <p class="card-kind">{c.kind}</p>
+            <h3>{c.name}</h3>
+            <p>{c.desc}</p>
+            <ul class="tags">
+              {c.tags.map((tag: string) => <li>{tag}</li>)}
+            </ul>
+            <a class="card-link" href={link(c.page, c.anchor)}>
+              {t.caseStudy.linkLabel}<span class="sr-only"> — {c.name}</span> <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="case-title" id="etude-transport">{t.caseStudy.transportTitle}</h3>
       <p class="kicker kicker-plain">{t.caseStudy.kicker}</p>
       <p class="intro">{t.caseStudy.intro}</p>
       <p class="note">{t.caseStudy.disclaimer}</p>
@@ -96,11 +117,38 @@ const [about, study, projects, skills, journey, contact] = t.nav.items;
     <section id={projects.id} class="section wrap" aria-labelledby="t-projects">
       <h2 id="t-projects"><span class="idx" aria-hidden="true">03</span>{t.projects.title}</h2>
       <p class="intro">{t.projects.intro}</p>
-      <Projects t={t.projects} github={GITHUB} />
+      <Projects t={t.projects} github={GITHUB} home={t.path} />
+    </section>
+
+    <section id={method.id} class="section wrap" aria-labelledby="t-method">
+      <h2 id="t-method"><span class="idx" aria-hidden="true">04</span>{t.method.title}</h2>
+      <p class="intro">{t.method.intro}</p>
+      <ol class="flow method">
+        {t.method.items.map((m: any, i: number) => (
+          <li class="card flow-step">
+            <p class="flow-num" aria-hidden="true">{num(i)}</p>
+            <div>
+              <h3>{m.title}</h3>
+              <p>{m.text}</p>
+              <p class="method-example">
+                <span class="method-label">{t.method.exampleLabel}</span>
+                {m.example}
+                <a class="card-link" href={link(m.page, m.anchor)}>{m.linkLabel}<span class="sr-only"> — {m.title}</span> <span aria-hidden="true">→</span></a>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id={offer.id} class="section wrap" aria-labelledby="t-offer">
+      <h2 id="t-offer"><span class="idx" aria-hidden="true">05</span>{t.offer.title}</h2>
+      <p class="intro">{t.offer.intro}</p>
+      <Offer t={t.offer} lang={t.lang} home={t.path} />
     </section>
 
     <section id={skills.id} class="section wrap" aria-labelledby="t-skills">
-      <h2 id="t-skills"><span class="idx" aria-hidden="true">04</span>{t.skills.title}</h2>
+      <h2 id="t-skills"><span class="idx" aria-hidden="true">06</span>{t.skills.title}</h2>
       <div class="skills">
         {t.skills.groups.map((g: any) => (
           <div class="card skill">
@@ -115,7 +163,7 @@ const [about, study, projects, skills, journey, contact] = t.nav.items;
     </section>
 
     <section id={journey.id} class="section wrap" aria-labelledby="t-journey">
-      <h2 id="t-journey"><span class="idx" aria-hidden="true">05</span>{t.timeline.title}</h2>
+      <h2 id="t-journey"><span class="idx" aria-hidden="true">07</span>{t.timeline.title}</h2>
       <div class="journey">
         <div>
           <h3 class="h3">{t.timeline.workTitle}</h3>
@@ -160,7 +208,7 @@ const [about, study, projects, skills, journey, contact] = t.nav.items;
     </section>
 
     <section id={contact.id} class="section wrap contact" aria-labelledby="t-contact">
-      <h2 id="t-contact"><span class="idx" aria-hidden="true">06</span>{t.contact.title}</h2>
+      <h2 id="t-contact"><span class="idx" aria-hidden="true">08</span>{t.contact.title}</h2>
       <p class="intro">{t.contact.lead}</p>
       <ul class="contact-list">
         <li>

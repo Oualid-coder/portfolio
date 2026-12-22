@@ -1,0 +1,165 @@
+---
+// Page d'étude de cas d'un projet. Le contenu (c) est une liste de sections, chacune faite
+// de blocs : texte, schéma interactif, parcours pas à pas, cartes, chiffres, tableau, liste.
+import Base from '../layouts/Base.astro';
+import Architecture from './Architecture.astro';
+import Incident from './Incident.astro';
+import Chart from './Chart.astro';
+import { url } from '../i18n/paths';
+import { rich } from '../i18n/rich';
+
+const { t, c } = Astro.props;
+const other = t.lang === 'fr' ? 'en' : 'fr';
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<Base t={t} meta={c.meta} alt={c.alt}>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href={url(t.path)}>
+        <span class="brand-mark" aria-hidden="true">on</span>
+        <span class="brand-name">oualid<span class="dim">.najah</span></span>
+      </a>
+      <nav class="nav" aria-label={c.navLabel}>
+        <ul>
+          {c.sections.map((s: any) => (
+            <li><a href={`#${s.id}`}>{s.nav}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="lang" href={url(c.alt[other])} hreflang={t.nav.switch.hreflang} lang={t.nav.switch.hreflang} aria-label={`${t.nav.switch.label} — ${t.nav.switch.title}`}>
+        {t.nav.switch.label}
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="case-hero wrap">
+      <p class="case-back"><a href={`${url(t.path)}#etude-de-cas`}><span aria-hidden="true">←</span> {c.back}</a></p>
+      <p class="kicker"><span class="dot" aria-hidden="true"></span>{c.kicker}</p>
+      <h1><span class="h1-name">{c.title}</span><span class="sr-only"> — </span><span class="h1-title">{c.subtitle}</span></h1>
+      <p class="lead">{c.lead}</p>
+      <p class="note">{c.note}</p>
+      <ul class="tags case-tags">
+        {c.tags.map((tag: string) => <li>{tag}</li>)}
+      </ul>
+      <ul class="cta">
+        {c.links.map((l: any, i: number) => (
+          <li><a class:list={['btn', i === 0 && 'btn-primary']} href={l.href} rel="noopener">{l.label}</a></li>
+        ))}
+      </ul>
+    </section>
+
+    {c.sections.map((s: any, i: number) => (
+      <section id={s.id} class="section wrap" aria-labelledby={`t-${s.id}`}>
+        <h2 id={`t-${s.id}`}><span class="idx" aria-hidden="true">{num(i)}</span>{s.title}</h2>
+        {s.intro && <p class="intro" set:html={rich(s.intro)} />}
+        {s.blocks.map((b: any) => (
+          <>
+            {b.title && <h3 class="h3">{b.title}</h3>}
+            {b.kind === 'prose' && (
+              <div class="case-prose">
+                {b.paragraphs.map((p: string) => <p set:html={rich(p)} />)}
+              </div>
+            )}
+            {b.kind === 'note' && <p class="note" set:html={rich(b.text)} />}
+            {b.kind === 'chart' && (
+              <>
+                <Chart chart={b} />
+                {b.note && <p class="note" set:html={rich(b.note)} />}
+              </>
+            )}
+            {b.kind === 'arch' && <Architecture arch={b.arch} id={b.id} pinned={b.pinned} />}
+            {b.kind === 'flow' && (
+              <ol class="flow">
+                {b.steps.map((st: any, n: number) => (
+                  <li class:list={['card', 'flow-step', st.tone && `flow-${st.tone}`]}>
+                    <p class="flow-num" aria-hidden="true">{num(n)}</p>
+                    <div>
+                      <p class="card-kind">{st.who}</p>
+                      <h4>{st.title}</h4>
+                      <p set:html={rich(st.text)} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {b.kind === 'cards' && (
+              <div class:list={['incidents', b.labels.length === 3 && 'steps-3']}>
+                {b.items.map((it: any, n: number) => (
+                  <Incident incident={it} labels={b.labels} index={num(n)} />
+                ))}
+              </div>
+            )}
+            {b.kind === 'facts' && (
+              <>
+                <dl class="facts facts-wide">
+                  {b.items.map((f: any) => (
+                    <div class="fact">
+                      <dt>{f.label}</dt>
+                      <dd>{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {b.note && <p class="note" set:html={rich(b.note)} />}
+              </>
+            )}
+            {b.kind === 'table' && (
+              <div class="table-wrap" role="region" aria-label={b.label} tabindex="0">
+                <table>
+                  <thead>
+                    <tr>
+                      {b.head.map((h: string) => <th scope="col">{h}</th>)}
+                      {b.linkHead && <th scope="col">{b.linkHead}</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {b.rows.map((r: any) => (
+                      <tr>
+                        {r.cells.map((cell: string, k: number) => (
+                          k === 0 ? <th scope="row" set:html={rich(cell)} /> : <td set:html={rich(cell)} />
+                        ))}
+                        {b.linkHead && (
+                          <td>{r.href && <a href={r.href} rel="noopener">{r.linkLabel}</a>}</td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {b.kind === 'bullets' && (
+              <ul class="bullets case-bullets">
+                {b.items.map((it: string) => <li set:html={rich(it)} />)}
+              </ul>
+            )}
+            {b.kind === 'pairs' && (
+              <ul class="pairs">
+                {b.items.map((it: any) => (
+                  <li class="card pair">
+                    <h4>{it.title}</h4>
+                    <p set:html={rich(it.text)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {b.kind === 'links' && (
+              <ul class="cta">
+                {b.items.map((l: any) => (
+                  <li><a class="btn" href={l.href} rel="noopener">{l.label}</a></li>
+                ))}
+              </ul>
+            )}
+          </>
+        ))}
+      </section>
+    ))}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 Oualid Najah · {t.footer.built}</p>
+      <a href="#main">{t.footer.top} <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+</Base>

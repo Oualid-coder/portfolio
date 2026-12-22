@@ -1,0 +1,111 @@
+---
+// Vérificateur d'offre : tout se passe dans le navigateur (src/lib/offer.mjs), sans aucun
+// appel réseau ni stockage. Sans JavaScript, la zone reste un simple champ de texte.
+import { url } from '../i18n/paths';
+
+const { t, lang, home } = Astro.props;
+const strings = { summary: t.summary, none: t.none, proof: t.proofLabel, noMatch: t.noMatch, noMissing: t.noMissing };
+---
+
+<div class="offer" data-offer data-lang={lang} data-home={url(home)} data-strings={JSON.stringify(strings)}>
+  <p class="offer-privacy" id="offer-privacy"><span class="dot" aria-hidden="true"></span>{t.privacy}</p>
+  <label class="offer-label" for="offer-text">{t.label}</label>
+  <textarea id="offer-text" rows="7" spellcheck="false" placeholder={t.placeholder} aria-describedby="offer-privacy" data-text></textarea>
+  <div class="offer-actions" role="group" aria-label={t.examplesLabel}>
+    <span class="offer-actions-label" aria-hidden="true">{t.examplesLabel}</span>
+    {t.examples.map((e: any) => (
+      <button type="button" class="btn" data-example={e.text}>{e.label}</button>
+    ))}
+    <button type="button" class="btn offer-clear" data-clear>{t.clear}</button>
+  </div>
+  <p class="offer-summary" data-summary role="status">{t.empty}</p>
+  <div class="offer-cols" data-results hidden>
+    <div class="card offer-col">
+      <h3>{t.matchTitle}</h3>
+      <ul data-matched></ul>
+    </div>
+    <div class="card offer-col offer-col-missing">
+      <h3>{t.missingTitle}</h3>
+      <ul data-missing></ul>
+    </div>
+  </div>
+  <p class="note">{t.method}</p>
+  <noscript><p class="note">{t.noscript}</p></noscript>
+</div>
+
+<script>
+  import { analyse, labelOf } from '../lib/offer.mjs';
+
+  const root = document.querySelector<HTMLElement>('[data-offer]');
+  if (root) {
+    const lang = root.dataset.lang!;
+    const home = root.dataset.home!;
+    const s = JSON.parse(root.dataset.strings!);
+    const text = root.querySelector<HTMLTextAreaElement>('[data-text]')!;
+    const summary = root.querySelector<HTMLElement>('[data-summary]')!;
+    const results = root.querySelector<HTMLElement>('[data-results]')!;
+    const matched = root.querySelector<HTMLElement>('[data-matched]')!;
+    const missing = root.querySelector<HTMLElement>('[data-missing]')!;
+    const empty = summary.textContent!;
+
+    const item = (skill: any) => {
+      const li = document.createElement('li');
+      const name = document.createElement('span');
+      name.className = 'offer-skill';
+      name.textContent = labelOf(skill, lang);
+      li.append(name);
+      if (skill.note) {
+        const note = document.createElement('span');
+        note.className = 'offer-note';
+        note.textContent = skill.note[lang];
+        li.append(note);
+      }
+      if (skill.proof) {
+        const a = document.createElement('a');
+        a.className = 'card-link';
+        a.href = `${home}${skill.proof.page}#${skill.proof.hash}`;
+        a.textContent = s.proof;
+        const sr = document.createElement('span');
+        sr.className = 'sr-only';
+        sr.textContent = ` — ${labelOf(skill, lang)}`;
+        a.append(sr);
+        li.append(a);
+      }
+      return li;
+    };
+    const placeholder = (label: string) => {
+      const li = document.createElement('li');
+      li.className = 'offer-none';
+      li.textContent = label;
+      return li;
+    };
+
+    const update = () => {
+      const value = text.value.trim();
+      if (!value) {
+        results.hidden = true;
+        summary.textContent = empty;
+        return;
+      }
+      const r = analyse(value);
+      const total = r.matched.length + r.missing.length;
+      matched.replaceChildren(...(r.matched.length ? r.matched.map(item) : [placeholder(s.noMatch)]));
+      missing.replaceChildren(...(r.missing.length ? r.missing.map(item) : [placeholder(s.noMissing)]));
+      results.hidden = total === 0;
+      summary.textContent = total === 0 ? s.none : s.summary.replace('{m}', String(r.matched.length)).replace('{n}', String(total));
+    };
+
+    text.addEventListener('input', update);
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-example]')) {
+      b.addEventListener('click', () => {
+        text.value = b.dataset.example!;
+        update();
+      });
+    }
+    root.querySelector<HTMLButtonElement>('[data-clear]')!.addEventListener('click', () => {
+      text.value = '';
+      update();
+      text.focus();
+    });
+  }
+</script>

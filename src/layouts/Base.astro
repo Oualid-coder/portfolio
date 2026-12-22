@@ -4,8 +4,9 @@ import sansUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.wo
 import monoUrl from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 import { url, absolute } from '../i18n/paths';
 
-const { t } = Astro.props;
-const canonical = absolute(t.path);
+// Par défaut : la page d'accueil. Une étude de cas passe ses propres méta et ses deux chemins.
+const { t, meta = t.meta, alt = { fr: '', en: 'en/' } } = Astro.props;
+const canonical = absolute(alt[t.lang as 'fr' | 'en']);
 const ogImage = absolute('og.png');
 const fontFaces = `
 @font-face{font-family:'Geist';font-style:normal;font-display:swap;font-weight:100 900;src:url(${sansUrl}) format('woff2-variations')}
@@ -27,15 +28,15 @@ const jsonLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{t.meta.title}</title>
-    <meta name="description" content={t.meta.description} />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
     <meta name="author" content="Oualid Najah" />
     <meta name="theme-color" content="#070b10" />
     <meta name="color-scheme" content="dark" />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="fr" href={absolute('')} />
-    <link rel="alternate" hreflang="en" href={absolute('en/')} />
-    <link rel="alternate" hreflang="x-default" href={absolute('')} />
+    <link rel="alternate" hreflang="fr" href={absolute(alt.fr)} />
+    <link rel="alternate" hreflang="en" href={absolute(alt.en)} />
+    <link rel="alternate" hreflang="x-default" href={absolute(alt.fr)} />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={url('favicon-32.png')} sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
@@ -44,8 +45,8 @@ const jsonLd = {
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Oualid Najah" />
-    <meta property="og:title" content={t.meta.title} />
-    <meta property="og:description" content={t.meta.description} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={t.meta.ogLocale} />
     <meta property="og:locale:alternate" content={t.meta.ogLocaleAlt} />
@@ -54,8 +55,8 @@ const jsonLd = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={t.meta.ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={t.meta.title} />
-    <meta name="twitter:description" content={t.meta.description} />
+    <meta name="twitter:title" content={meta.title} />
+    <meta name="twitter:description" content={meta.description} />
     <meta name="twitter:image" content={ogImage} />
 
     <style is:inline set:html={fontFaces}></style>

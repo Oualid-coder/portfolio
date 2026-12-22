@@ -10,4 +10,24 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://oualid-coder.github.io/portfolio/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://oualid-coder.github.io/portfolio/en/"/>
   </url>
+  <url>
+    <loc>https://oualid-coder.github.io/portfolio/relay/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://oualid-coder.github.io/portfolio/relay/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oualid-coder.github.io/portfolio/en/relay/"/>
+  </url>
+  <url>
+    <loc>https://oualid-coder.github.io/portfolio/en/relay/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://oualid-coder.github.io/portfolio/relay/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oualid-coder.github.io/portfolio/en/relay/"/>
+  </url>
+  <url>
+    <loc>https://oualid-coder.github.io/portfolio/go-event-orders/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://oualid-coder.github.io/portfolio/go-event-orders/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oualid-coder.github.io/portfolio/en/go-event-orders/"/>
+  </url>
+  <url>
+    <loc>https://oualid-coder.github.io/portfolio/en/go-event-orders/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://oualid-coder.github.io/portfolio/go-event-orders/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oualid-coder.github.io/portfolio/en/go-event-orders/"/>
+  </url>
 </urlset>

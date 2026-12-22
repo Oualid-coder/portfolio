@@ -2,11 +2,13 @@
 // Schéma d'architecture interactif. Chaque composant est un bouton :
 // survol / focus = aperçu, clic / Entrée = sélection. Les liaisons sont
 // tracées en SVG par le script à partir de la position réelle des boutons.
-const { arch } = Astro.props;
+// « id » distingue plusieurs schémas sur une même page ; « pinned » est le composant présélectionné.
+const { arch, id = 'arch', pinned = 'gateway' } = Astro.props;
+const panel = `${id}-panel`;
 const byId = Object.fromEntries(arch.nodes.map((n: any) => [n.id, n]));
 ---
 
-<div class="arch" data-arch>
+<div class="arch" data-arch data-pinned={pinned}>
   <div class="arch-board" role="group" aria-label={arch.figureLabel}>
     <svg class="arch-edges" data-edges aria-hidden="true" focusable="false"></svg>
     {arch.tiers.map((tier: any) => (
@@ -20,7 +22,7 @@ const byId = Object.fromEntries(arch.nodes.map((n: any) => [n.id, n]));
               data-node={n.id}
               data-links={n.links.join(' ')}
               aria-pressed="false"
-              aria-describedby="arch-panel"
+              aria-describedby={panel}
             >
               <span class="arch-node-label">{n.label}</span>
               <span class="arch-node-tech">{n.tech}</span>
@@ -31,7 +33,7 @@ const byId = Object.fromEntries(arch.nodes.map((n: any) => [n.id, n]));
     ))}
   </div>
 
-  <div class="arch-panel" id="arch-panel">
+  <div class="arch-panel" id={panel}>
     <p class="arch-hint" data-empty>{arch.hint}</p>
     {arch.nodes.map((n: any) => (
       <div class="arch-info" data-info={n.id} hidden>
@@ -63,8 +65,7 @@ const byId = Object.fromEntries(arch.nodes.map((n: any) => [n.id, n]));
 </div>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-arch]');
-  if (root) {
+  for (const root of document.querySelectorAll<HTMLElement>('[data-arch]')) {
     const board = root.querySelector<HTMLElement>('.arch-board')!;
     const svg = root.querySelector<SVGSVGElement>('[data-edges]')!;
     const nodes = [...root.querySelectorAll<HTMLButtonElement>('[data-node]')];
@@ -73,11 +74,12 @@ const byId = Object.fromEntries(arch.nodes.map((n: any) => [n.id, n]));
     const byId = new Map(nodes.map((n) => [n.dataset.node!, n]));
     const edges: { from: string; to: string; el: SVGPathElement }[] = [];
     const NS = 'http://www.w3.org/2000/svg';
-    // Le gateway est présélectionné : le schéma montre ses liaisons dès l'arrivée.
-    let pinned: string | null = 'gateway';
+    // Un composant est présélectionné : le schéma montre ses liaisons dès l'arrivée.
+    let pinned: string | null = root.dataset.pinned || null;
 
     // Pastilles aux deux bouts : une liaison qui passe derrière un bloc ne s'y arrête pas.
-    svg.innerHTML = '<defs><marker id="arch-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7"><circle cx="4" cy="4" r="3" fill="context-stroke"/></marker></defs>';
+    // Le marqueur n'est défini qu'une fois par page (identifiant unique).
+    if (!document.getElementById('arch-dot')) svg.innerHTML = '<defs><marker id="arch-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7"><circle cx="4" cy="4" r="3" fill="context-stroke"/></marker></defs>';
 
     for (const n of nodes) {
       for (const to of (n.dataset.links ?? '').split(' ').filter(Boolean)) {
@@ -148,7 +150,7 @@ const byId = Object.fromEntries(arch.nodes.map((n: any) => [n.id, n]));
     }
 
     draw();
-    byId.get(pinned!)?.setAttribute('aria-pressed', 'true');
+    if (pinned) byId.get(pinned)?.setAttribute('aria-pressed', 'true');
     show(pinned);
     new ResizeObserver(draw).observe(board);
     document.fonts?.ready.then(draw);
