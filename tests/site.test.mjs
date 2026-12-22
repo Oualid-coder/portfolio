@@ -67,6 +67,22 @@ test('incident 502 → 499 : chiffres du relevé de production (12 × 502, 70 ×
   for (const html of [fr, en]) assert.doesNotMatch(text(html), /environ 70|about 70|300 ms/);
 });
 
+test('rotation du jeton de registre : 28 jours trouvés, 364 après, 0 pull en échec, 0 interruption', () => {
+  const flat = (html) => text(html).replace(/[\s\u00a0\u202f]+/g, ' ');
+  for (const n of ['Trois incidents réels', 'expire dans 28 jours', '364 jours de validité', '0 pull en échec, 0 interruption', 'minimum sur 3 jours']) assert.ok(flat(fr).includes(n), n);
+  for (const n of ['Three real incidents', 'expires in 28 days', '364 days of validity', '0 failed pulls, 0 interruptions', 'minimum over 3 days']) assert.ok(flat(en).includes(n), n);
+  for (const html of [fr, en]) assert.equal((html.match(/<article class="card incident"/g) ?? []).length, 3);
+});
+
+test('Terraform : dans la fiche go-event-orders et dans les compétences, pas dans l’étude de cas', () => {
+  for (const html of [fr, en]) {
+    const section = (id) => text(html.slice(html.indexOf(`<section id="${id}"`)).split('</section>')[0]);
+    assert.match(section('projets'), /Terraform 1\.17\.3/);
+    assert.match(section('competences'), /Terraform/);
+    assert.doesNotMatch(section('etude-de-cas'), /terraform/i);
+  }
+});
+
 test('projets : uniquement les trois projets retenus', () => {
   for (const html of [fr, en]) {
     const names = [...html.matchAll(/class="card project[^"]*"[\s\S]*?<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => m[1]);

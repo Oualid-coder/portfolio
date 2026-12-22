@@ -97,7 +97,7 @@ export default {
         { id: 'cicd', tier: 'ops', label: 'GitHub Actions CI/CD', tech: 'lint · tests · govulncheck', role: 'Build, tests with the race detector, lint and a blocking govulncheck. Deployment (migrations, then rollout) only starts if CI is green on the same commit.', links: [] },
       ],
     },
-    incidentsTitle: 'Two real incidents',
+    incidentsTitle: 'Three real incidents',
     stepLabels: ['Problem', 'Diagnosis', 'Fix', 'Result'],
     incidents: [
       {
@@ -124,6 +124,18 @@ export default {
           '~2 s switchover, 0 5xx errors over 2,064 requests. 98.6% of the 1,815 compared quotes within 5% of the old price, and 8 out of 8 real quotes matching the simulation.',
         ],
       },
+      {
+        id: 'incident-jeton',
+        tag: 'Security · image registry',
+        title: 'A registry token that expired in 28 days, not in a year',
+        visual: { kind: 'codes', from: '28 d', to: '364 d', caption: 'validity left, before and after rotation' },
+        steps: [
+          'The access token for the image registry was assumed to be valid for a year. An automatic measurement of its expiry shows that it expires in 28 days.',
+          'The gap is in the validity period itself: 28 days left where a year was expected. The token has to be replaced, without interrupting image pulls.',
+          'Rotation with no interruption: the new token is put in place and a pull is verified with it before the old one is removed. Then a fix to the alert rule, which kept the old measurement: it took the minimum over 3 days instead of the latest value.',
+          '364 days of validity after the rotation, 0 failed pulls, 0 interruptions. The alert now follows the latest measured value.',
+        ],
+      },
     ],
   },
   projects: {
@@ -146,9 +158,10 @@ export default {
           'Transactional outbox, idempotent consumers, retries, then a replayable dead-letter queue (DLQ): each guarantee is backed by a test',
           'OpenTelemetry: one order is a single trace across the three services',
           'Kubernetes deployment with a Helm chart or Kustomize',
+          'Infrastructure as code: Terraform 1.17.3 and the Docker provider create PostgreSQL (one database and one role per service) and Redpanda on a private network, with plan / apply / destroy',
           'Green DevSecOps CI: testcontainers integration tests, Trivy image scan, govulncheck',
         ],
-        tags: ['Go', 'Kafka', 'PostgreSQL', 'OpenTelemetry', 'Helm', 'Trivy'],
+        tags: ['Go', 'Kafka', 'PostgreSQL', 'OpenTelemetry', 'Helm', 'Terraform', 'Trivy'],
       },
       {
         name: 'FEC Analyzer',
@@ -174,7 +187,7 @@ export default {
       { name: 'Languages', items: ['Go', 'JavaScript', 'TypeScript', 'Python', 'SQL'] },
       { name: 'Back end', items: ['Microservices', 'REST APIs', 'GraphQL', 'Webhooks', 'Node.js', 'FastAPI'] },
       { name: 'Data', items: ['PostgreSQL', 'MongoDB', 'Redis', 'Supabase'] },
-      { name: 'Infra and DevOps', items: ['Kubernetes (k3s)', 'Docker', 'Linux', 'GitHub Actions', 'Hetzner', 'AWS', 'Vercel', 'Cloudflare R2'] },
+      { name: 'Infra and DevOps', items: ['Kubernetes (k3s)', 'Docker', 'Terraform', 'Linux', 'GitHub Actions', 'Hetzner', 'AWS', 'Vercel', 'Cloudflare R2'] },
       { name: 'Observability', items: ['Prometheus', 'Loki', 'Grafana', 'Alerting'] },
       { name: 'Security', items: ['govulncheck', 'Trivy', 'Doppler', 'JWT', 'Rate limiting', 'OWASP'], note: 'Access-control audit: authorisation flaw fixed and covered by tests.' },
       { name: 'Payments and APIs', items: ['Stripe', 'Brevo', 'OSRM', 'Trainline', 'Duffel'] },

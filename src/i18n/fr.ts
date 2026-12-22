@@ -99,7 +99,7 @@ export default typo({
         { id: 'cicd', tier: 'ops', label: 'CI/CD GitHub Actions', tech: 'lint · tests · govulncheck', role: 'Build, tests avec le détecteur d’accès concurrents (-race), lint et govulncheck bloquant. Le déploiement (migrations puis rollout) ne part que si la CI est verte sur le même commit.', links: [] },
       ],
     },
-    incidentsTitle: 'Deux incidents réels',
+    incidentsTitle: 'Trois incidents réels',
     stepLabels: ['Problème', 'Diagnostic', 'Correction', 'Résultat'],
     incidents: [
       {
@@ -126,6 +126,18 @@ export default typo({
           'Bascule en ~2 s, 0 erreur 5xx sur 2 064 requêtes. 98,6 % des devis à moins de 5 % d’écart sur 1 815 comparés, et 8 devis réels sur 8 conformes à la simulation.',
         ],
       },
+      {
+        id: 'incident-jeton',
+        tag: 'Sécurité · registre d’images',
+        title: 'Un jeton de registre qui expirait dans 28 jours, pas dans un an',
+        visual: { kind: 'codes', from: '28 j', to: '364 j', caption: 'validité restante, avant et après rotation' },
+        steps: [
+          'Le jeton d’accès au registre d’images était supposé valable un an. Une mesure automatique de son expiration révèle qu’il expire dans 28 jours.',
+          'L’écart vient de la durée de validité elle-même : 28 jours restants là où un an était attendu. Il faut donc remplacer le jeton, sans couper les téléchargements d’images.',
+          'Rotation sans interruption : le nouveau jeton est mis en place et un pull est vérifié avec lui avant le retrait de l’ancien. Puis correction de la règle d’alerte, qui gardait l’ancienne mesure : elle prenait le minimum sur 3 jours au lieu de la dernière valeur.',
+          '364 jours de validité après la rotation, 0 pull en échec, 0 interruption. L’alerte suit désormais la dernière valeur mesurée.',
+        ],
+      },
     ],
   },
   projects: {
@@ -148,9 +160,10 @@ export default typo({
           'Outbox transactionnelle, consommateurs idempotents, reprises puis file d’erreurs (DLQ) rejouable : chaque garantie est prouvée par un test',
           'OpenTelemetry : une commande = une seule trace à travers les trois services',
           'Déploiement Kubernetes avec un chart Helm ou Kustomize',
+          'Infrastructure as code : Terraform 1.17.3 et le provider Docker créent PostgreSQL (une base et un rôle par service) et Redpanda sur un réseau privé, en plan / apply / destroy',
           'CI DevSecOps verte : tests d’intégration testcontainers, scan Trivy des images, govulncheck',
         ],
-        tags: ['Go', 'Kafka', 'PostgreSQL', 'OpenTelemetry', 'Helm', 'Trivy'],
+        tags: ['Go', 'Kafka', 'PostgreSQL', 'OpenTelemetry', 'Helm', 'Terraform', 'Trivy'],
       },
       {
         name: 'FEC Analyzer',
@@ -176,7 +189,7 @@ export default typo({
       { name: 'Langages', items: ['Go', 'JavaScript', 'TypeScript', 'Python', 'SQL'] },
       { name: 'Back-end', items: ['Microservices', 'API REST', 'GraphQL', 'Webhooks', 'Node.js', 'FastAPI'] },
       { name: 'Données', items: ['PostgreSQL', 'MongoDB', 'Redis', 'Supabase'] },
-      { name: 'Infra et DevOps', items: ['Kubernetes (k3s)', 'Docker', 'Linux', 'GitHub Actions', 'Hetzner', 'AWS', 'Vercel', 'Cloudflare R2'] },
+      { name: 'Infra et DevOps', items: ['Kubernetes (k3s)', 'Docker', 'Terraform', 'Linux', 'GitHub Actions', 'Hetzner', 'AWS', 'Vercel', 'Cloudflare R2'] },
       { name: 'Observabilité', items: ['Prometheus', 'Loki', 'Grafana', 'Alerting'] },
       { name: 'Sécurité', items: ['govulncheck', 'Trivy', 'Doppler', 'JWT', 'Rate limiting', 'OWASP'], note: 'Audit des contrôles d’accès : faille d’autorisation corrigée et couverte par des tests.' },
       { name: 'Paiement et API', items: ['Stripe', 'Brevo', 'OSRM', 'Trainline', 'Duffel'] },
