@@ -12,6 +12,8 @@ const relayFr = page('relay/');
 const relayEn = page('en/relay/');
 const geoFr = page('go-event-orders/');
 const geoEn = page('en/go-event-orders/');
+const opsightFr = page('opsight/');
+const opsightEn = page('en/opsight/');
 const cv = readFileSync(new URL('../scripts/assets/cv.html', import.meta.url), 'utf8');
 const DATES = ['avr. 2025 – aujourd’hui', 'mai – juin 2026', 'janv. – févr. 2025', 'oct. 2022 – oct. 2024', 'janv. – juil. 2022', 'déc. 2020 – oct. 2021', '2016 – 2018', '2018 – 2019'];
 const text = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
@@ -164,18 +166,18 @@ test('balises SEO et langue', () => {
   }
 });
 
-test('accueil : trois études de cas mises en avant, chacune avec son lien', () => {
+test('accueil : quatre études de cas mises en avant, chacune avec son lien', () => {
   for (const [html, prefix] of [[fr, '/portfolio/'], [en, '/portfolio/en/']]) {
     const cards = html.slice(html.indexOf('<ul class="cases"'), html.indexOf('id="etude-transport"'));
-    assert.equal((cards.match(/class="card case-card"/g) ?? []).length, 3);
-    assert.deepEqual(extractLinks(cards), ['#etude-transport', `${prefix}relay/`, `${prefix}go-event-orders/`]);
+    assert.equal((cards.match(/class="card case-card"/g) ?? []).length, 4);
+    assert.deepEqual(extractLinks(cards), ['#etude-transport', `${prefix}relay/`, `${prefix}go-event-orders/`, `${prefix}opsight/`]);
     assert.doesNotMatch(text(cards), /trivy/i);
   }
 });
 
 test('études de cas : même structure en français et en anglais, un seul h1, canonical et alternates', () => {
   const shape = (html) => [...html.matchAll(/<(h[1-4]|section|article|button|table|figure)\b/g)].map((m) => m[1]).join(',');
-  for (const [a, b, path] of [[relayFr, relayEn, 'relay/'], [geoFr, geoEn, 'go-event-orders/']]) {
+  for (const [a, b, path] of [[relayFr, relayEn, 'relay/'], [geoFr, geoEn, 'go-event-orders/'], [opsightFr, opsightEn, 'opsight/']]) {
     assert.equal(shape(a), shape(b));
     for (const html of [a, b]) assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
     assert.match(a, new RegExp(`<link rel="canonical" href="https://oualid-coder\\.github\\.io/portfolio/${path}"`));
@@ -186,6 +188,28 @@ test('études de cas : même structure en français et en anglais, un seul h1, c
   }
   assert.doesNotMatch(text(relayFr), /\p{L} [:;?!%»]/u);
   assert.doesNotMatch(text(geoFr), /\p{L} [:;?!%»]/u);
+  assert.doesNotMatch(text(opsightFr), /\p{L} [:;?!%»]/u);
+});
+
+test('opsight : projet personnel, scores du jeu de test tels que mesurés, leçon et limites écrites', () => {
+  const flat = (html) => text(html).replace(/[\s\u00a0\u202f]+/g, ' ');
+  for (const n of ['Projet personnel de démonstration', 'jeu de test (30 questions)', 'BM25 trouve le bon passage 15 fois sur 30', '20 pour BM25, 23 pour les trois autres', '14 expressions gardées sur 33', 'l’hybride ne bat pas BM25 en premier résultat', 'jamais été appelée contre l’API réelle', 'Le corpus est petit', 'tentatives d’abus bloquées', 'scénarios de panne réelle réussis']) assert.ok(flat(opsightFr).includes(n), n);
+  for (const n of ['Personal demonstration project', 'test set (30 questions)', 'BM25 finds the right passage 15 times out of 30', '20 for BM25, 23 for the three others', '14 phrases kept out of 33', 'hybrid does not beat BM25 on the first result', 'never called against the real API', 'The corpus is small', 'abuse attempts blocked', 'real failure scenarios passed']) assert.ok(flat(opsightEn).includes(n), n);
+  for (const html of [opsightFr, opsightEn]) {
+    assert.match(html, /href="https:\/\/github\.com\/Oualid-coder\/opsight"/);
+    assert.equal((html.match(/class="chart-group"/g) ?? []).length, 4);
+    assert.equal((html.match(/data-arch /g) ?? []).length, 1);
+    // Scores du jeu de test, dans l'ordre BM25, embeddings, hybride, hybride + rerank.
+    assert.deepEqual([...html.matchAll(/<strong>(\d+) \/ 30<\/strong>/g)].map((m) => Number(m[1])), [15, 11, 11, 11, 20, 23, 23, 23]);
+    // La démo : une image fixe visible, le GIF animé dans un bloc que le lecteur ouvre lui-même.
+    const demo = html.slice(html.indexOf('<figure class="demo'), html.indexOf('</figure>', html.indexOf('<figure class="demo')));
+    assert.match(demo, /<img src="\/portfolio\/opsight-demo\.png" alt="[^"]{40,}" width="1170" height="823" loading="lazy"/);
+    assert.match(demo, /<details>\s*<summary>[^<]+<\/summary>\s*<img src="\/portfolio\/opsight-demo\.gif" alt="[^"]{20,}"[^>]* loading="lazy"/);
+    assert.doesNotMatch(html, /mermaid/i);
+  }
+  const gif = readFileSync(new URL('../dist/opsight-demo.gif', import.meta.url));
+  assert.equal(gif.subarray(0, 6).toString('latin1'), 'GIF89a');
+  assert.ok(gif.length > 1_000_000 && gif.length < 5_000_000, `GIF de ${gif.length} octets`);
 });
 
 test('relay : projet personnel, chiffres du test de chaos tels que mesurés, limites écrites', () => {
@@ -227,12 +251,15 @@ test('vérificateur d’offre : synonymes reconnus, mots voisins non confondus',
   assert.deepEqual(ids(analyse('Java, C# et .NET')), [[], ['java', 'csharp']]);
   assert.deepEqual(ids(analyse('We go to market; react quickly to the rest. Vue d’ensemble du poste.')), [[], []]);
   assert.deepEqual(ids(analyse('Go, React, REST, Vue.js')), [['go', 'rest', 'react'], ['vue']]);
+  assert.deepEqual(ids(analyse('Serveur MCP, RAG avec embeddings, evals et guardrails')), [['mcp', 'rag', 'llmeval'], []]);
+  assert.deepEqual(ids(analyse('LLM et IA générative')), [[], ['llm']]);
+  assert.deepEqual(ids(analyse('We evaluate candidates; a fragrance brand.')), [[], []]);
   assert.deepEqual(ids(analyse('')), [[], []]);
   assert.deepEqual(ids(analyse(undefined)), [[], []]);
 });
 
 test('vérificateur d’offre : chaque preuve pointe vers une ancre qui existe, dans les deux langues', () => {
-  const ids = { '': [fr, en], 'relay/': [relayFr, relayEn], 'go-event-orders/': [geoFr, geoEn] };
+  const ids = { '': [fr, en], 'relay/': [relayFr, relayEn], 'go-event-orders/': [geoFr, geoEn], 'opsight/': [opsightFr, opsightEn] };
   assert.equal(new Set(SKILLS.map((s) => s.id)).size, SKILLS.length);
   for (const s of SKILLS) {
     assert.equal(Boolean(s.proof), s.have, s.id);

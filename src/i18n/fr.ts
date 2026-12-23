@@ -62,7 +62,7 @@ export default typo({
   },
   caseStudy: {
     heading: 'Études de cas',
-    lead: 'Trois projets racontés en détail : une plateforme en production et deux projets personnels dont le code est public.',
+    lead: 'Quatre projets racontés en détail : une plateforme en production et trois projets personnels dont le code est public.',
     linkLabel: 'Lire l’étude de cas',
     // « anchor » pointe dans cette page, « page » vers une page dédiée.
     cases: [
@@ -86,6 +86,13 @@ export default typo({
         name: 'go-event-orders — commandes par événements',
         desc: 'Trois services Go reliés par Kafka : outbox transactionnelle, consommateurs idempotents, rejeux et file d’erreurs. Chaque garantie est prouvée par un test.',
         tags: ['Go', 'Kafka', 'PostgreSQL', 'Helm', 'Terraform'],
+      },
+      {
+        page: 'opsight/',
+        kind: 'Projet personnel · dépôt public',
+        name: 'opsight — assistant d’exploitation en lecture seule',
+        desc: 'Un serveur MCP en Go qui donne à un assistant IA un accès sûr à une prod : 5 outils en lecture seule, 34 tentatives d’abus bloquées sur 34, et une recherche de runbooks mesurée sur un jeu de test séparé.',
+        tags: ['Go', 'MCP', 'RAG', 'Prometheus', 'Docker'],
       },
     ],
     transportTitle: 'Plateforme de réservation de transport',

@@ -10,6 +10,7 @@ const SKILLS_PROOF = p('', 'competences');
 const TRANSPORT = p('', 'etude-transport');
 const RELAY = (hash) => p('relay/', hash);
 const GEO = (hash) => p('go-event-orders/', hash);
+const OPSIGHT = (hash) => p('opsight/', hash);
 
 export const SKILLS = [
   { id: 'go', label: 'Go', exact: ['Go', 'GO'], words: ['golang'], have: true, proof: TRANSPORT },
@@ -50,11 +51,14 @@ export const SKILLS = [
   { id: 'react', label: 'React', exact: ['React', 'ReactJS'], words: ['react\\.?js'], have: true, proof: p('', 'projets') },
   { id: 'next', label: 'Next.js', words: ['next\\.?js'], have: true, proof: TRANSPORT },
   { id: 'git', label: 'Git', words: ['git'], have: true, proof: SKILLS_PROOF },
+  { id: 'mcp', label: 'MCP (Model Context Protocol)', exact: ['MCP'], words: ['model context protocol', 'serveurs? mcp', 'mcp servers?'], have: true, proof: OPSIGHT('architecture') },
+  { id: 'rag', label: { fr: 'RAG (recherche hybride, embeddings)', en: 'RAG (hybrid search, embeddings)' }, exact: ['RAG'], words: ['retrieval[- ]augmented(?: generation)?', 'embeddings?', 'bm25', 'recherche (?:sémantique|vectorielle|hybride)', '(?:semantic|vector|hybrid) search'], have: true, proof: OPSIGHT('recherche'), note: { fr: 'recherche et citations mesurées dans opsight ; la rédaction par un LLM n’a jamais été appelée contre l’API réelle', en: 'search and citations measured in opsight; the LLM-written answer was never called against the real API' } },
+  { id: 'llmeval', label: { fr: 'Évaluation de systèmes LLM (jeu de test, garde-fous)', en: 'LLM system evaluation (test set, guardrails)' }, words: ['évaluations? (?:de|des) (?:llm|modèles)', '(?:llm|model) evaluations?', 'evals?', 'garde-fous', 'guardrails?', 'prompt injection', 'injection de prompt'], have: true, proof: OPSIGHT('resultats'), note: { fr: 'recherche, garde-fous et scénarios de panne mesurés dans opsight, avec un assistant scripté et non un modèle', en: 'search, guardrails and failure scenarios measured in opsight, with a scripted assistant, not a model' } },
   { id: 'english', label: { fr: 'Anglais', en: 'English' }, words: ['anglais', 'english'], have: true, proof: p('', 'parcours') },
 
   { id: 'gitlab', label: 'GitLab CI', words: ['gitlab(?: ?ci)?'], have: false, note: { fr: 'pipeline écrit pour relay et validé en local, jamais exécuté sur GitLab', en: 'pipeline written for relay and validated locally, never run on GitLab' } },
   { id: 'gcp', label: 'Google Cloud', words: ['gcp', 'google cloud', 'gke'], have: false, note: { fr: 'seulement Pub/Sub, sur émulateur, dans relay', en: 'only Pub/Sub, on an emulator, in relay' } },
-  { id: 'llm', label: { fr: 'LLM, IA générative', en: 'LLMs, generative AI' }, exact: ['LLM', 'LLMs', 'IA', 'AI', 'ML', 'RAG'], words: ['machine learning', 'genai', 'pytorch', 'tensorflow'], have: false, note: { fr: 'un appel LLM avec repli est codé dans relay, jamais exécuté contre l’API réelle', en: 'an LLM call with a fallback is coded in relay, never run against the real API' } },
+  { id: 'llm', label: { fr: 'LLM, IA générative', en: 'LLMs, generative AI' }, exact: ['LLM', 'LLMs', 'IA', 'AI', 'ML'], words: ['machine learning', 'genai', 'pytorch', 'tensorflow'], have: false, note: { fr: 'des appels LLM avec repli sont codés dans relay et opsight, jamais exécutés contre l’API réelle', en: 'LLM calls with a fallback are coded in relay and opsight, never run against the real API' } },
   { id: 'java', label: 'Java', words: ['java', 'spring(?: boot)?', 'jvm'], have: false },
   { id: 'kotlin', label: 'Kotlin', words: ['kotlin'], have: false },
   { id: 'scala', label: 'Scala', words: ['scala'], have: false },

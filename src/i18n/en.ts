@@ -60,7 +60,7 @@ export default {
   },
   caseStudy: {
     heading: 'Case studies',
-    lead: 'Three projects told in detail: a platform in production and two personal projects whose code is public.',
+    lead: 'Four projects told in detail: a platform in production and three personal projects whose code is public.',
     linkLabel: 'Read the case study',
     // "anchor" points inside this page, "page" to a dedicated page.
     cases: [
@@ -84,6 +84,13 @@ export default {
         name: 'go-event-orders — event-driven orders',
         desc: 'Three Go services connected through Kafka: transactional outbox, idempotent consumers, retries and a dead-letter queue. Each guarantee is backed by a test.',
         tags: ['Go', 'Kafka', 'PostgreSQL', 'Helm', 'Terraform'],
+      },
+      {
+        page: 'opsight/',
+        kind: 'Personal project · public repository',
+        name: 'opsight — read-only operations assistant',
+        desc: 'An MCP server in Go that gives an AI assistant safe access to a production system: 5 read-only tools, 34 abuse attempts blocked out of 34, and a runbook search measured on a separate test set.',
+        tags: ['Go', 'MCP', 'RAG', 'Prometheus', 'Docker'],
       },
     ],
     transportTitle: 'Transport booking platform',

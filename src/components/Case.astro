@@ -1,6 +1,7 @@
 ---
 // Page d'étude de cas d'un projet. Le contenu (c) est une liste de sections, chacune faite
-// de blocs : texte, schéma interactif, parcours pas à pas, cartes, chiffres, tableau, liste.
+// de blocs : texte, schéma interactif, parcours pas à pas, cartes, chiffres, tableau, liste,
+// démo (image fixe, et GIF animé que le lecteur choisit de lancer).
 import Base from '../layouts/Base.astro';
 import Architecture from './Architecture.astro';
 import Incident from './Incident.astro';
@@ -68,6 +69,18 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
                 <Chart chart={b} />
                 {b.note && <p class="note" set:html={rich(b.note)} />}
               </>
+            )}
+            {b.kind === 'demo' && (
+              <figure class="demo card">
+                <a class="demo-zoom" href={url(b.poster)} title={b.zoom}>
+                  <img src={url(b.poster)} alt={b.alt} width={b.width} height={b.height} loading="lazy" decoding="async" />
+                </a>
+                <details>
+                  <summary>{b.summary}</summary>
+                  <img src={url(b.gif)} alt={b.gifAlt} width={b.width} height={b.height} loading="lazy" decoding="async" />
+                </details>
+                <figcaption set:html={rich(b.caption)} />
+              </figure>
             )}
             {b.kind === 'arch' && <Architecture arch={b.arch} id={b.id} pinned={b.pinned} />}
             {b.kind === 'flow' && (

@@ -16,10 +16,11 @@ projets, compétences, parcours, contact.
 src/i18n/fr.ts, en.ts     contenu de l'accueil, une langue par fichier
 src/i18n/relay.*.ts       étude de cas relay (fr, en)
 src/i18n/geo.*.ts         étude de cas go-event-orders (fr, en)
+src/i18n/opsight.*.ts     étude de cas opsight (fr, en)
 src/components/           Page, Terminal, Architecture, Incident, Projects, Offer,
                           Case (page d'étude de cas) et Chart (barres en HTML/CSS)
 src/lib/offer.mjs         table de compétences et comparaison du vérificateur d'offre
-src/pages/                accueil, relay/, go-event-orders/, et leurs versions en/
+src/pages/                accueil, relay/, go-event-orders/, opsight/, et leurs versions en/
 src/layouts/Base.astro    <head>, SEO, Open Graph
 src/styles/global.css     thème
 public/                   CV PDF, image de partage, icônes, robots.txt, sitemap.xml
@@ -61,7 +62,7 @@ structure (un test le vérifie). Un projet sans `repo` affiche « Code privé »
 
 Une étude de cas est un fichier par langue (`relay.fr.ts`, `relay.en.ts`…) : une liste de sections,
 chacune faite de blocs (`prose`, `arch`, `flow`, `cards`, `facts`, `chart`, `table`, `pairs`,
-`bullets`, `links`) rendus par `Case.astro`. Les deux langues doivent garder la même structure.
+`bullets`, `links`, `demo`) rendus par `Case.astro`. Les deux langues doivent garder la même structure.
 Les chiffres viennent des dépôts publics, tels quels.
 
 Le vérificateur d'offre lit `src/lib/offer.mjs` : chaque compétence a ses synonymes et, si elle

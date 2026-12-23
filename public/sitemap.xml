@@ -30,4 +30,14 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://oualid-coder.github.io/portfolio/go-event-orders/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://oualid-coder.github.io/portfolio/en/go-event-orders/"/>
   </url>
+  <url>
+    <loc>https://oualid-coder.github.io/portfolio/opsight/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://oualid-coder.github.io/portfolio/opsight/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oualid-coder.github.io/portfolio/en/opsight/"/>
+  </url>
+  <url>
+    <loc>https://oualid-coder.github.io/portfolio/en/opsight/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://oualid-coder.github.io/portfolio/opsight/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oualid-coder.github.io/portfolio/en/opsight/"/>
+  </url>
 </urlset>

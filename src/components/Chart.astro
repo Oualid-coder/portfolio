@@ -2,6 +2,7 @@
 // Graphique en barres dessiné en HTML et CSS, sans script. Chaque groupe est soit une barre
 // empilée (parts d'un total), soit une série de barres comparées à la plus grande valeur.
 // Les valeurs sont écrites en clair dans la légende : le graphique n'est jamais la seule source.
+// « wide » sur un groupe : libellés longs (une colonne plus large, puis le libellé au-dessus de la barre sur mobile).
 const { chart } = Astro.props;
 const pct = (v: number, max: number) => `${Math.round((v / max) * 1000) / 10}%`;
 ---
@@ -27,7 +28,7 @@ const pct = (v: number, max: number) => `${Math.round((v / max) * 1000) / 10}%`;
             </ul>
           </>
         ) : (
-          <ul class="chart-rows">
+          <ul class:list={['chart-rows', g.wide && 'chart-rows-wide']}>
             {g.items.map((it: any) => (
               <li>
                 <span class="chart-row-label">{it.label}</span>
