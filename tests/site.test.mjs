@@ -54,7 +54,7 @@ test('Trivy : cité dans les compétences et go-event-orders, jamais dans l’é
 test('CV : mêmes dates et mêmes chiffres que le site', () => {
   const t = text(cv).replaceAll("'", '’').replaceAll('\u00a0', ' ');
   for (const d of DATES) assert.ok(t.includes(d), `date absente du CV : ${d}`);
-  for (const n of ['7 microservices', '14 événements', '31 alertes', '100 000 utilisateurs', '98,6 % des devis à moins de 5 % d’écart sur 1 815 comparés']) assert.ok(t.includes(n), `absent du CV : ${n}`);
+  for (const n of ['7 microservices', '14 événements', '32 règles d’alerte', '100 000 utilisateurs', '98,6 % des devis à moins de 5 % d’écart sur 1 815 comparés']) assert.ok(t.includes(n), `absent du CV : ${n}`);
   assert.doesNotMatch(t, /98–99|inchangés|sans coupure|erreur côté client/);
 });
 
@@ -80,6 +80,16 @@ test('rotation du jeton de registre : 28 jours trouvés, 364 après, 0 pull en �
   for (const n of ['Trois incidents réels', 'expire dans 28 jours', '364 jours de validité', '0 pull en échec, 0 interruption', 'minimum sur 3 jours']) assert.ok(flat(fr).includes(n), n);
   for (const n of ['Three real incidents', 'expires in 28 days', '364 days of validity', '0 failed pulls, 0 interruptions', 'minimum over 3 days']) assert.ok(flat(en).includes(n), n);
   for (const html of [fr, en]) assert.equal((html.match(/<article class="card incident"/g) ?? []).length, 3);
+});
+
+test('CI/CD de la plateforme : 219 déploiements réussis sur 236 exécutions, et plus aucune mention de « 31 alertes »', () => {
+  const flat = (html) => text(html).replace(/[\s\u00a0\u202f]+/g, ' ');
+  const transport = (html) => flat(html.slice(html.indexOf('id="etude-transport"'), html.indexOf('<section id="projets"')));
+  assert.ok(transport(fr).includes('219 déploiements en production réussis via la CD depuis avril 2026 (236 exécutions au total), chacun conditionné par une CI verte : lint, tests, scan de vulnérabilités bloquant.'));
+  assert.ok(transport(en).includes('219 successful production deployments through CD since April 2026 (236 runs in total), each gated by a green CI: lint, tests, blocking vulnerability scan.'));
+  for (const s of [fr, en, cv]) assert.doesNotMatch(flat(s), /31 (e-?mail )?(alertes|alerts)/i);
+  assert.ok(transport(fr).includes('32 règles d’alerte'));
+  assert.ok(transport(en).includes('32 alerting rules'));
 });
 
 test('Terraform : dans la fiche go-event-orders et dans les compétences, pas dans l’étude de cas', () => {
@@ -131,7 +141,7 @@ test('les chiffres clés figurent dans les deux langues', () => {
   for (const html of [fr, en]) {
     const t = text(html);
     assert.match(t, /7\s(Go\s)?microservices/);
-    for (const n of [/31\s/, /14\s/, /605/, /98[,.]6\s?%/, /1[\s,]815/]) assert.match(t, n);
+    for (const n of [/32\s/, /14\s/, /605/, /98[,.]6\s?%/, /1[\s,]815/]) assert.match(t, n);
   }
   assert.match(text(fr), /100\s000/);
   assert.ok(text(en).includes('100,000'));

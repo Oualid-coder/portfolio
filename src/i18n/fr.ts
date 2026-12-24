@@ -32,7 +32,7 @@ export default typo({
     name: 'Oualid Najah',
     title: 'Développeur Backend Go · DevOps',
     lead: 'Je conçois, déploie et fais tourner des plateformes en production, du code à la supervision.',
-    sub: 'Depuis avril 2025, j’exploite seul une plateforme de réservation de transport en production : 7 microservices Go sur Kubernetes, paiements Stripe, 31 alertes.',
+    sub: 'Depuis avril 2025, j’exploite seul une plateforme de réservation de transport en production : 7 microservices Go sur Kubernetes, paiements Stripe, 32 règles d’alerte.',
     cta: {
       cv: 'Télécharger le CV',
       cvNote: 'PDF',
@@ -50,12 +50,12 @@ export default typo({
     title: 'À propos',
     paragraphs: [
       'Développeur backend Go orienté DevOps, je conçois, déploie et fais tourner des plateformes en production de bout en bout : code, infrastructure, CI/CD et supervision.',
-      'Depuis avril 2025, je développe et exploite seul en freelance une plateforme de réservation de transport en production : 7 microservices Go, PostgreSQL, Redis, Next.js ; Kubernetes (k3s), CI/CD GitHub Actions avec scan de vulnérabilités ; paiements Stripe (14 événements webhook), facturation et avoirs automatiques ; observabilité Prometheus / Loki / Grafana avec 31 alertes.',
+      'Depuis avril 2025, je développe et exploite seul en freelance une plateforme de réservation de transport en production : 7 microservices Go, PostgreSQL, Redis, Next.js ; Kubernetes (k3s), CI/CD GitHub Actions avec scan de vulnérabilités ; paiements Stripe (14 événements webhook), facturation et avoirs automatiques ; observabilité Prometheus / Loki / Grafana avec 32 règles d’alerte.',
       'Avant : 2 ans en alternance chez YATAA (ex-Broke and Abroad, plus de 100 000 utilisateurs) dans une équipe produit (CTO, 4 devs, PO, QA). Master 2 en ingénierie financière : double compétence finance et tech.',
     ],
     facts: [
       { value: '7', label: 'microservices Go en production' },
-      { value: '31', label: 'alertes Prometheus / Loki' },
+      { value: '32', label: 'règles d’alerte Prometheus / Loki' },
       { value: '14', label: 'événements webhook Stripe' },
       { value: '100 000+', label: 'utilisateurs chez YATAA' },
     ],
@@ -131,8 +131,8 @@ export default typo({
         { id: 'stripe', tier: 'external', label: 'Stripe', tech: 'API · webhooks', role: 'Encaissement, remboursements et événements webhook.', links: [] },
         { id: 'brevo', tier: 'external', label: 'Brevo', tech: 'SMTP', role: 'Envoi des e-mails transactionnels.', links: [] },
         { id: 'r2', tier: 'external', label: 'Cloudflare R2', tech: 'stockage objet', role: 'Stockage des photos et des documents.', links: [] },
-        { id: 'obs', tier: 'ops', label: 'Prometheus · Loki · Grafana', tech: '31 alertes', role: 'Métriques et journaux de tous les services conservés 30 jours, 31 alertes e-mail. Les taux d’erreurs et la latence sont calculés depuis les journaux JSON du gateway.', links: [] },
-        { id: 'cicd', tier: 'ops', label: 'CI/CD GitHub Actions', tech: 'lint · tests · govulncheck', role: 'Build, tests avec le détecteur d’accès concurrents (-race), lint et govulncheck bloquant. Le déploiement (migrations puis rollout) ne part que si la CI est verte sur le même commit.', links: [] },
+        { id: 'obs', tier: 'ops', label: 'Prometheus · Loki · Grafana', tech: '32 règles d’alerte', role: 'Métriques et journaux de tous les services conservés 30 jours, 32 règles d’alerte e-mail. Les taux d’erreurs et la latence sont calculés depuis les journaux JSON du gateway.', links: [] },
+        { id: 'cicd', tier: 'ops', label: 'CI/CD GitHub Actions', tech: 'lint · tests · govulncheck', role: 'Build, tests avec le détecteur d’accès concurrents (-race), lint et govulncheck bloquant. Le déploiement (migrations puis rollout) ne part que si la CI est verte sur le même commit. 219 déploiements en production réussis via la CD depuis avril 2026 (236 exécutions au total), chacun conditionné par une CI verte : lint, tests, scan de vulnérabilités bloquant.', links: [] },
       ],
     },
     incidentsTitle: 'Trois incidents réels',
@@ -317,7 +317,7 @@ export default typo({
         points: [
           '7 microservices Go, PostgreSQL, Redis, front Next.js, sur Kubernetes (k3s) chez Hetzner',
           'Stripe : webhooks idempotents sur 14 événements, remboursements, factures et avoirs automatiques',
-          'Observabilité Prometheus, Loki, Grafana : 31 alertes, diagnostic d’incidents en production',
+          'Observabilité Prometheus, Loki, Grafana : 32 règles d’alerte, diagnostic d’incidents en production',
         ],
       },
       {
